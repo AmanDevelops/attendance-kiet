@@ -258,7 +258,10 @@ export default function Projections() {
 	const dayEntries = Array.from(groupedSchedule.entries());
 
 	return (
-		<div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-4 style-border style-fade-in">
+		<div
+			data-snow-surface
+			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-4 style-border style-fade-in"
+		>
 			<div className="flex items-center gap-2 mb-1">
 				<CalendarDays className="h-6 w-6 text-blue-600 dark:text-blue-400" />
 				<h3 className="style-text text-md font-semibold text-black dark:text-white">

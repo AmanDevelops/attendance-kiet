@@ -4,6 +4,7 @@ import { useAppContext } from "../../contexts/AppContext";
 import { TARGET_PERCENTAGE } from "../../types/constants";
 import type { CourseAttendanceInfo } from "../../types/response";
 import type { SelectedComponentType } from "../Attendance";
+import CourseSnowman from "./CourseSnowman";
 
 interface CourseCardProps {
 	onViewDaywiseAttendance: (
@@ -11,6 +12,7 @@ interface CourseCardProps {
 		component: SelectedComponentType["component"],
 	) => void;
 	course: CourseAttendanceInfo;
+	showSnowman?: boolean;
 }
 
 function calculateAttendanceProjection(
@@ -48,14 +50,19 @@ function calculateAttendanceProjection(
 	}
 }
 
-function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
+function CourseCard({
+	onViewDaywiseAttendance,
+	course,
+	showSnowman,
+}: CourseCardProps) {
 	const { targetPercentage } = useAppContext();
 	const subjectMissed = 0;
 
 	return (
 		<div
 			key={course.courseCode}
-			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in"
+			data-snow-surface
+			className={`bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in${showSnowman ? " flex flex-col" : ""}`}
 		>
 			<h3 className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-2 style-text">
 				{course.courseName}
@@ -139,6 +146,11 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 					},
 				)}
 			</div>
+			{showSnowman && (
+				<div className="mt-auto -mb-5 flex justify-end pt-2">
+					<CourseSnowman />
+				</div>
+			)}
 		</div>
 	);
 }

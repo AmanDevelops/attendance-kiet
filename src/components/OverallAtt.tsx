@@ -70,7 +70,10 @@ const OverallAtt = memo(function OverallAtt() {
 	};
 
 	return (
-		<div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 sm:p-6 mb-8 style-border style-fade-in m-auto">
+		<div
+			data-snow-surface
+			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 sm:p-6 mb-8 style-border style-fade-in m-auto"
+		>
 			<div className="flex flex-wrap items-center justify-between gap-3 mb-3">
 				<div>
 					<h1 className="text-xl sm:text-2xl font-bold style-text">

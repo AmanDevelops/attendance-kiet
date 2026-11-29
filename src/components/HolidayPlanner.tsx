@@ -1087,7 +1087,10 @@ export default function HolidayPlanner({
 
 			{/* Main Holiday Planner Card */}
 			<div className={`${isVisible ? "block" : "hidden"}`}>
-				<div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-8 style-border style-fade-in">
+				<div
+					data-snow-surface
+					className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-8 style-border style-fade-in"
+				>
 					{/* Header */}
 					<div className="flex flex-wrap items-center justify-between gap-3 mb-4">
 						<div className="flex items-center gap-2">
