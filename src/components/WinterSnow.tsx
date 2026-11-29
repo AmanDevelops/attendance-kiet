@@ -112,7 +112,7 @@ function WinterSnow({
 		let keyboardDragging = false;
 		let layoutDirty = true;
 		let dashboardCards = new Set<HTMLElement>();
-		const loginBank = card ? new SnowBank(18, 2.4) : undefined;
+		const topBank = new SnowBank(18, 2.4);
 
 		function schedule() {
 			if (!frame && !document.hidden) frame = requestAnimationFrame(render);
@@ -146,7 +146,10 @@ function WinterSnow({
 					right: bounds.right - viewport.left,
 					top: bounds.top - viewport.top,
 					bottom: bounds.bottom - viewport.top,
-					bank: loginBank,
+					bank:
+						element === card || element.dataset.snowSurface === "collect"
+							? topBank
+							: undefined,
 				});
 			}
 
