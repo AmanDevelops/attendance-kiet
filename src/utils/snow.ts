@@ -3,6 +3,11 @@ const COLUMN_WIDTH = 5;
 const MAX_SLOPE = 2.6;
 const SNOWBALL_GRAVITY = 780;
 const SNOWBALL_RADII = [22, 16, 11];
+const NEW_SNOWBALL_MIN_SNOW = 10;
+const NORMAL_SNOWBALL_SNOW = 78;
+const EXTRA_SNOWBALL_SNOW = 180;
+const MAX_SNOWBALL_SNOW = NORMAL_SNOWBALL_SNOW + EXTRA_SNOWBALL_SNOW;
+const MAX_EXTRA_RADIUS = 0.3;
 // Alternate which crystal slots are empty to halve crystals and keep every
 // soft snowflake from the original cadence.
 const PARTICLE_MIX = [
@@ -56,7 +61,7 @@ export interface Snowball extends Point {
 
 interface Ball {
 	x: number;
-	radius: number;
+	packedSnow: number;
 	part: number;
 	support: Ball | null;
 	drop: { offset: number; speed: number } | null;
@@ -69,7 +74,6 @@ interface Drag {
 	offset: Point;
 	fromSnow: boolean;
 	distance: number;
-	rolled: number;
 }
 
 export class SnowBank {
@@ -119,20 +123,33 @@ export class SnowBank {
 		return this.y - (this.depth[this.columnAt(x)] ?? 0);
 	}
 
-	collect(from: number, to: number) {
+	collect(from: number, to: number, capacity: number) {
 		const left = Math.min(from, to);
 		const right = Math.max(from, to);
+		const direction = from <= to ? 1 : -1;
+		const stop = this.columnAt(to) + direction;
+		let collected = 0;
+
 		for (
-			let index = this.columnAt(left);
-			index <= this.columnAt(right);
-			index += 1
+			let index = this.columnAt(from);
+			index !== stop && collected < capacity;
+			index += direction
 		) {
 			const columnLeft = this.left + index * this.columnWidth;
-			const overlap =
+			const overlap = Math.max(
+				0,
 				Math.min(right, columnLeft + this.columnWidth) -
-				Math.max(left, columnLeft);
-			this.depth[index] = Math.max(0.65, this.depth[index] - overlap * 0.38);
+					Math.max(left, columnLeft),
+			);
+			const depth = Math.min(
+				Math.max(0, this.depth[index] - 0.65),
+				overlap * 0.38,
+				(capacity - collected) / this.columnWidth,
+			);
+			this.depth[index] -= depth;
+			collected += depth * this.columnWidth;
 		}
+		return collected;
 	}
 
 	add(x: number, amount: number) {
@@ -186,7 +203,7 @@ export class SnowScene {
 		}
 		this.ground.place(0, width, groundY);
 		for (const ball of this.balls) {
-			ball.x = this.clampX(ball.x, ball.radius);
+			ball.x = this.clampX(ball.x, this.ballRadius(ball));
 		}
 	}
 
@@ -249,9 +266,21 @@ export class SnowScene {
 		this.gust = { x, y, velocity: Math.max(-340, Math.min(340, velocity)) };
 	}
 
+	private ballRadius(ball: Ball) {
+		const normal = SNOWBALL_RADII[ball.part] * (this.width < 640 ? 0.82 : 0.87);
+		const regular = Math.min(1, ball.packedSnow / NORMAL_SNOWBALL_SNOW);
+		const extra = Math.max(0, ball.packedSnow - NORMAL_SNOWBALL_SNOW);
+		return (
+			5 +
+			(normal - 5) * regular +
+			normal * MAX_EXTRA_RADIUS * (extra / EXTRA_SNOWBALL_SNOW)
+		);
+	}
+
 	private ballPosition(ball: Ball): Snowball {
+		const radius = this.ballRadius(ball);
 		if (this.drag?.ball === ball) {
-			return { ...this.drag.point, radius: ball.radius };
+			return { ...this.drag.point, radius };
 		}
 
 		const support = ball.support ? this.ballPosition(ball.support) : null;
@@ -261,14 +290,14 @@ export class SnowScene {
 			: this.ground.surfaceAt(x);
 		return {
 			x,
-			y: bottom - ball.radius + (ball.drop?.offset ?? 0),
-			radius: ball.radius,
+			y: bottom - radius + (ball.drop?.offset ?? 0),
+			radius,
 		};
 	}
 
 	get positions(): Snowball[] {
 		const settled = this.balls.map((ball) => this.ballPosition(ball));
-		if (this.drag?.fromSnow && this.drag.rolled >= 4) {
+		if (this.drag?.fromSnow && this.drag.ball.packedSnow >= 4) {
 			settled.push(this.ballPosition(this.drag.ball));
 		}
 		return settled;
@@ -317,7 +346,7 @@ export class SnowScene {
 			}
 			ball = {
 				x: point.x,
-				radius: 5,
+				packedSnow: 0,
 				part: this.balls.length,
 				support: null,
 				drop: null,
@@ -332,7 +361,6 @@ export class SnowScene {
 			offset: { x: position.x - point.x, y: position.y - point.y },
 			fromSnow,
 			distance: 0,
-			rolled: 0,
 		};
 		return true;
 	}
@@ -342,24 +370,31 @@ export class SnowScene {
 		if (!drag) return;
 		const { ball, pointer } = drag;
 		drag.distance += Math.hypot(point.x - pointer.x, point.y - pointer.y);
-		const x = this.clampX(point.x + drag.offset.x, ball.radius);
+		const radius = this.ballRadius(ball);
+		const x = this.clampX(point.x + drag.offset.x, radius);
 		const surface = this.ground.surfaceAt(x);
+		const rolling = drag.fromSnow
+			? point.y >= surface - 24
+			: point.y + drag.offset.y >= surface - radius - 5;
 
-		if (drag.fromSnow && point.y >= surface - 24) {
-			const previousX = this.clampX(pointer.x + drag.offset.x, ball.radius);
-			drag.rolled += Math.abs(x - previousX);
-			if (drag.rolled <= 64) this.ground.collect(previousX, x);
-			const scale = this.width < 640 ? 0.82 : 0.87;
-			const target = SNOWBALL_RADII[ball.part] * scale;
-			ball.radius = 5 + (target - 5) * Math.min(1, drag.rolled / 36);
+		if (rolling) {
+			const capacity = MAX_SNOWBALL_SNOW - ball.packedSnow;
+			if (capacity > 0 && x !== drag.point.x) {
+				ball.packedSnow = Math.min(
+					MAX_SNOWBALL_SNOW,
+					ball.packedSnow + this.ground.collect(drag.point.x, x, capacity),
+				);
+			}
+			const grownRadius = this.ballRadius(ball);
+			const rolledX = this.clampX(x, grownRadius);
 			drag.point = {
-				x: this.clampX(x, ball.radius),
-				y: this.ground.surfaceAt(x) - ball.radius,
+				x: rolledX,
+				y: this.ground.surfaceAt(rolledX) - grownRadius,
 			};
 		} else {
 			drag.point = {
 				x,
-				y: Math.min(surface - ball.radius, point.y + drag.offset.y),
+				y: Math.min(surface - radius, point.y + drag.offset.y),
 			};
 		}
 		drag.pointer = point;
@@ -368,9 +403,16 @@ export class SnowScene {
 	endDrag(animate: boolean) {
 		const drag = this.drag;
 		this.drag = null;
-		if (!drag || (drag.fromSnow ? drag.rolled < 8 : drag.distance < 3)) return;
+		if (
+			!drag ||
+			(drag.fromSnow
+				? drag.ball.packedSnow < NEW_SNOWBALL_MIN_SNOW
+				: drag.distance < 3)
+		)
+			return;
 
 		const { ball, point } = drag;
+		const radius = this.ballRadius(ball);
 		ball.support =
 			this.balls.find((candidate) => {
 				if (candidate.part !== ball.part - 1) return false;
@@ -382,11 +424,11 @@ export class SnowScene {
 					return false;
 
 				const support = this.ballPosition(candidate);
-				const top = support.y - support.radius - ball.radius + 4;
+				const top = support.y - support.radius - radius + 4;
 				return (
 					Math.abs(point.x - support.x) <= Math.max(10, support.radius * 0.8) &&
 					point.y < support.y - 3 &&
-					Math.abs(point.y - top) <= ball.radius + 12
+					Math.abs(point.y - top) <= radius + 12
 				);
 			}) ?? null;
 		ball.x = point.x;

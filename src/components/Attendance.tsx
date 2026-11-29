@@ -91,7 +91,7 @@ function Attendance() {
 
 	return (
 		<div className="relative isolate flex grow flex-col">
-			<div className="container mx-auto grow px-4 pt-8 pb-24">
+			<div className="container mx-auto grow px-4 pt-8 pb-32">
 				<div
 					data-snow-surface="collect"
 					className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-8 style-border style-fade-in"

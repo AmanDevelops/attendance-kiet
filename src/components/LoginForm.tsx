@@ -385,7 +385,7 @@ function LoginForm({
 	}
 
 	return (
-		<div className="relative isolate flex grow flex-col items-center justify-center px-4 py-24">
+		<div className="relative isolate flex grow flex-col items-center justify-center px-4 pt-24 pb-32">
 			<div
 				ref={cardRef}
 				className="style-panel style-border z-10 w-full max-w-md bg-white dark:bg-gray-800 p-8 style-fade-in"

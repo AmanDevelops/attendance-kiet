@@ -410,12 +410,12 @@ function WinterSnow({
 				aria-describedby={instructionsId}
 				// biome-ignore lint/a11y/noNoninteractiveTabindex: The play area handles arrow keys and Space for keyboard dragging.
 				tabIndex={0}
-				className="absolute inset-x-0 bottom-0 z-[1] h-24 touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500"
+				className="absolute inset-x-0 bottom-0 z-[1] h-32 touch-none select-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-500"
 			/>
 			<p id={instructionsId} className="sr-only">
-				Roll three snowballs in the ground snow, then stack them largest to
-				smallest. Use the arrow keys to move, Space to pick up or drop, and
-				Escape to cancel.
+				Roll snowballs through fresh snow to make them bigger. Stack three from
+				largest to smallest. Use the arrow keys to move, Space to pick up or
+				drop, and Escape to cancel.
 			</p>
 			<output className="sr-only" aria-live="polite">
 				{assembled ? "Snowman complete" : ""}
