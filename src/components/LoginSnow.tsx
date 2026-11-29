@@ -1,25 +1,16 @@
 import { type RefObject, useEffect, useId, useRef, useState } from "react";
 import { type Point, type SnowBank, SnowScene } from "../utils/snow";
 import {
+	addGrain,
 	createParticleSprites,
 	createSnowCursor,
 	createSnowGrain,
 	drawParticles,
+	drawSnowballs,
 	drawSnowCursor,
 } from "../utils/snowTextures";
 
 const reducedMotion = "(prefers-reduced-motion: reduce)";
-function circle(
-	ctx: CanvasRenderingContext2D,
-	x: number,
-	y: number,
-	radius: number,
-) {
-	ctx.beginPath();
-	ctx.arc(x, y, radius, 0, Math.PI * 2);
-	ctx.fill();
-}
-
 function drawBank(
 	ctx: CanvasRenderingContext2D,
 	bank: SnowBank,
@@ -61,111 +52,6 @@ function drawBank(
 	ctx.stroke();
 }
 
-function addGrain(
-	ctx: CanvasRenderingContext2D,
-	grain: CanvasPattern | null,
-	x: number,
-	y: number,
-	width: number,
-	height: number,
-) {
-	if (!grain) return;
-	ctx.save();
-	ctx.clip();
-	ctx.fillStyle = grain;
-	ctx.fillRect(x, y, width, height);
-	ctx.restore();
-}
-
-function drawBall(
-	ctx: CanvasRenderingContext2D,
-	x: number,
-	y: number,
-	radius: number,
-	index: number,
-	assembled: boolean,
-	grain: CanvasPattern | null,
-) {
-	const snow = ctx.createRadialGradient(
-		x - radius * 0.33,
-		y - radius * 0.48,
-		1,
-		x,
-		y,
-		radius,
-	);
-	snow.addColorStop(0, "#fff");
-	snow.addColorStop(0.56, "#fff");
-	snow.addColorStop(0.81, "rgb(255 255 255 / 91%)");
-	snow.addColorStop(1, "rgb(255 255 255 / 72%)");
-	ctx.fillStyle = snow;
-	circle(ctx, x, y, radius);
-	addGrain(ctx, grain, x - radius, y - radius, radius * 2, radius * 2);
-	ctx.strokeStyle = "rgb(255 255 255 / 46%)";
-	ctx.lineWidth = 0.75;
-	ctx.stroke();
-
-	if (!assembled || index === 0) return;
-
-	ctx.fillStyle = "#314555";
-	if (index === 1) {
-		circle(ctx, x, y + radius * 0.12, 1.8);
-		circle(ctx, x, y + radius * 0.45, 1.6);
-		return;
-	}
-
-	circle(ctx, x - radius * 0.27, y - radius * 0.2, 1.35);
-	circle(ctx, x + radius * 0.27, y - radius * 0.2, 1.35);
-	circle(ctx, x - radius * 0.14, y + radius * 0.36, 0.85);
-	circle(ctx, x + radius * 0.1, y + radius * 0.4, 0.85);
-	ctx.beginPath();
-	ctx.moveTo(x, y - 1);
-	ctx.lineTo(x + radius * 0.88, y + radius * 0.16);
-	ctx.lineTo(x, y + radius * 0.23);
-	ctx.closePath();
-	ctx.fillStyle = "#ed9450";
-	ctx.fill();
-}
-
-function drawSnowman(
-	ctx: CanvasRenderingContext2D,
-	scene: SnowScene,
-	grain: CanvasPattern | null,
-) {
-	const balls = scene.positions;
-	const assembled = scene.assembled;
-	if (assembled) {
-		const { x, y, radius } = balls[1];
-		ctx.strokeStyle = "#84654f";
-		ctx.lineWidth = 2;
-		ctx.lineCap = "round";
-		for (const direction of [-1, 1]) {
-			ctx.beginPath();
-			ctx.moveTo(x + direction * radius * 0.68, y);
-			ctx.lineTo(x + direction * radius * 1.48, y - radius * 0.5);
-			ctx.lineTo(x + direction * radius * 1.59, y - radius * 0.83);
-			ctx.moveTo(x + direction * radius * 1.48, y - radius * 0.5);
-			ctx.lineTo(x + direction * radius * 1.83, y - radius * 0.56);
-			ctx.stroke();
-		}
-		ctx.lineCap = "butt";
-	}
-
-	for (const [index, ball] of balls.entries()) {
-		drawBall(ctx, ball.x, ball.y, ball.radius, index, assembled, grain);
-	}
-
-	if (assembled) {
-		const { x, y, radius } = balls[2];
-		const scarfY = y + radius * 0.82;
-		ctx.fillStyle = "#b55057";
-		ctx.fillRect(x - radius * 0.8, scarfY, radius * 1.65, radius * 0.34);
-		ctx.fillRect(x + radius * 0.38, scarfY, radius * 0.38, radius * 0.95);
-		ctx.fillStyle = "#de7d78";
-		ctx.fillRect(x - radius * 0.75, scarfY, radius * 1.58, 1.4);
-	}
-}
-
 function drawScene(
 	ctx: CanvasRenderingContext2D,
 	scene: SnowScene,
@@ -176,7 +62,7 @@ function drawScene(
 	ctx.clearRect(0, 0, scene.width, scene.height);
 	drawParticles(ctx, scene.particles, sprites);
 	drawBank(ctx, scene.ground, grain);
-	drawSnowman(ctx, scene, grain);
+	drawSnowballs(ctx, scene.positions, scene.assembled, grain);
 	drawBank(ctx, scene.roof, grain);
 
 	if (cursor) drawSnowCursor(ctx, cursor.x, cursor.y);

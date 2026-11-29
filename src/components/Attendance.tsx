@@ -13,6 +13,7 @@ import type {
 } from "../types/response";
 import { fetchStudentId } from "../types/utils";
 import CourseCard from "./Attendance/CourseCard";
+import DashboardSnow from "./Attendance/DashboardSnow";
 import Profile from "./Attendance/Profile";
 import Projections from "./Attendance/Projections";
 import DaywiseReport from "./Daywise";
@@ -89,7 +90,8 @@ function Attendance() {
 	if (!attendanceData) return null;
 
 	return (
-		<div className="container mx-auto px-4 py-8 grow">
+		<div className="container relative isolate mx-auto px-4 py-8 grow">
+			<DashboardSnow />
 			<div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-8 style-border style-fade-in">
 				<div className="flex flex-col  gap-4">
 					<Profile
@@ -114,13 +116,16 @@ function Attendance() {
 			</div>
 
 			<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-				{attendanceData.attendanceCourseComponentInfoList.map((course) => (
-					<CourseCard
-						key={course.courseCode}
-						onViewDaywiseAttendance={handleViewDaywiseAttendance}
-						course={course}
-					/>
-				))}
+				{attendanceData.attendanceCourseComponentInfoList.map(
+					(course, index) => (
+						<CourseCard
+							key={course.courseCode}
+							onViewDaywiseAttendance={handleViewDaywiseAttendance}
+							course={course}
+							showSnowman={index === 0}
+						/>
+					),
+				)}
 			</div>
 
 			{/*  Modal to Show Daywise Attendance */}

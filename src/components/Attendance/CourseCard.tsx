@@ -4,6 +4,7 @@ import { useAppContext } from "../../contexts/AppContext";
 import { TARGET_PERCENTAGE } from "../../types/constants";
 import type { CourseAttendanceInfo } from "../../types/response";
 import type { SelectedComponentType } from "../Attendance";
+import CourseSnowman from "./CourseSnowman";
 
 interface CourseCardProps {
 	onViewDaywiseAttendance: (
@@ -11,6 +12,7 @@ interface CourseCardProps {
 		component: SelectedComponentType["component"],
 	) => void;
 	course: CourseAttendanceInfo;
+	showSnowman?: boolean;
 }
 
 function calculateAttendanceProjection(
@@ -48,7 +50,11 @@ function calculateAttendanceProjection(
 	}
 }
 
-function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
+function CourseCard({
+	onViewDaywiseAttendance,
+	course,
+	showSnowman,
+}: CourseCardProps) {
 	const { targetPercentage } = useAppContext();
 	const subjectMissed = 0;
 
@@ -57,12 +63,17 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 			key={course.courseCode}
 			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in"
 		>
-			<h3 className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-2 style-text">
-				{course.courseName}
-			</h3>
-			<p className="text-sm text-gray-600 dark:text-gray-300 mb-4 style-text">
-				Code: {course.courseCode}
-			</p>
+			<div className="flex items-start justify-between gap-3">
+				<div className="min-w-0">
+					<h3 className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-2 style-text">
+						{course.courseName}
+					</h3>
+					<p className="text-sm text-gray-600 dark:text-gray-300 mb-4 style-text">
+						Code: {course.courseCode}
+					</p>
+				</div>
+				{showSnowman && <CourseSnowman />}
+			</div>
 			<div className="space-y-4">
 				{course.attendanceCourseComponentNameInfoList.map(
 					(component, _index) => {

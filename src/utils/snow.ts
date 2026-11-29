@@ -158,16 +158,16 @@ export class SnowScene {
 	private drag: Drag | null = null;
 	private readonly flakes: SnowParticle[] = [];
 	private nextParticle = Math.floor(Math.random() * PARTICLE_MIX.length);
-	private card: SnowBounds = { left: 0, right: 0, top: 0, bottom: 0 };
+	private card?: SnowBounds;
 	private elapsed = 0;
 	private spawnBudget = 0;
 	private gust = { x: 0, y: 0, velocity: 0 };
 
-	place(width: number, height: number, card: SnowBounds) {
+	place(width: number, height: number, card?: SnowBounds) {
 		this.width = width;
 		this.height = height;
 		this.card = card;
-		this.roof.place(card.left, card.right, card.top + 1);
+		if (card) this.roof.place(card.left, card.right, card.top + 1);
 		this.ground.place(0, width, height - 1);
 		for (const ball of this.balls) {
 			ball.x = this.clampX(ball.x, ball.radius);
@@ -177,11 +177,13 @@ export class SnowScene {
 	private spawn(y: number) {
 		if (this.flakes.length >= FLAKE_LIMIT) return;
 		const x = Math.random() * this.width;
+		const card = this.card;
 		if (
-			x > this.card.left &&
-			x < this.card.right &&
-			y > this.card.top &&
-			y < this.card.bottom
+			card &&
+			x > card.left &&
+			x < card.right &&
+			y > card.top &&
+			y < card.bottom
 		) {
 			return;
 		}
@@ -430,8 +432,9 @@ export class SnowScene {
 
 		if (flake.x < -8 || flake.x > this.width + 8) return true;
 
-		const { left, right, top, bottom } = this.card;
-		if (flake.x > left && flake.x < right) {
+		const card = this.card;
+		if (card && flake.x > card.left && flake.x < card.right) {
+			const { left, right, top, bottom } = card;
 			const surface = this.roof.surfaceAt(flake.x) - flake.radius;
 			if (beforeY <= surface + 1 && flake.y >= surface && flake.vy > 0) {
 				return this.land(flake, this.roof);
