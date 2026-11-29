@@ -25,6 +25,10 @@ interface SnowBounds {
 	bottom: number;
 }
 
+export interface SnowSurface extends SnowBounds {
+	bank?: SnowBank;
+}
+
 export interface SnowParticle {
 	x: number;
 	y: number;
@@ -34,6 +38,7 @@ export interface SnowParticle {
 	phase: number;
 	kind: NonNullable<(typeof PARTICLE_MIX)[number]>;
 	depth: number;
+	behindCards: boolean;
 	size: number;
 	angle: number;
 	spin: number;
@@ -150,7 +155,6 @@ export class SnowBank {
 }
 
 export class SnowScene {
-	readonly roof = new SnowBank(18, 2.4);
 	readonly ground = new SnowBank(17, 6);
 	width = 0;
 	height = 0;
@@ -158,17 +162,29 @@ export class SnowScene {
 	private drag: Drag | null = null;
 	private readonly flakes: SnowParticle[] = [];
 	private nextParticle = Math.floor(Math.random() * PARTICLE_MIX.length);
-	private card?: SnowBounds;
+	private platforms: readonly SnowSurface[] = [];
 	private elapsed = 0;
 	private spawnBudget = 0;
 	private gust = { x: 0, y: 0, velocity: 0 };
+	private readonly minPlatformDepth: number;
 
-	place(width: number, height: number, card?: SnowBounds) {
+	constructor(minPlatformDepth = 0) {
+		this.minPlatformDepth = minPlatformDepth;
+	}
+
+	place(
+		width: number,
+		height: number,
+		platforms: readonly SnowSurface[],
+		groundY = height - 1,
+	) {
 		this.width = width;
 		this.height = height;
-		this.card = card;
-		if (card) this.roof.place(card.left, card.right, card.top + 1);
-		this.ground.place(0, width, height - 1);
+		this.platforms = platforms;
+		for (const { left, right, top, bank } of platforms) {
+			bank?.place(left, right, top + 1);
+		}
+		this.ground.place(0, width, groundY);
 		for (const ball of this.balls) {
 			ball.x = this.clampX(ball.x, ball.radius);
 		}
@@ -177,22 +193,21 @@ export class SnowScene {
 	private spawn(y: number) {
 		if (this.flakes.length >= FLAKE_LIMIT) return;
 		const x = Math.random() * this.width;
-		const card = this.card;
+		const depth = Math.random();
+		const behindCards = depth < this.minPlatformDepth;
 		if (
-			card &&
-			x > card.left &&
-			x < card.right &&
-			y > card.top &&
-			y < card.bottom
-		) {
+			!behindCards &&
+			this.platforms.some(
+				({ left, right, top, bottom }) =>
+					x > left && x < right && y > top && y < bottom,
+			)
+		)
 			return;
-		}
 
 		const kind = PARTICLE_MIX[this.nextParticle];
 		this.nextParticle = (this.nextParticle + 1) % PARTICLE_MIX.length;
 		if (!kind) return;
 
-		const depth = Math.random();
 		this.flakes.push({
 			x,
 			y,
@@ -202,11 +217,16 @@ export class SnowScene {
 			phase: Math.random() * Math.PI * 2,
 			kind,
 			depth,
+			behindCards,
 			size: kind === "crystal" ? 7 + depth ** 2.3 * 22 : 3 + depth ** 2 * 14,
 			angle: Math.random() * Math.PI * 2,
 			spin: (Math.random() - 0.5) * (0.6 + depth * 1.5),
 			variant: Math.floor(Math.random() * 12),
 		});
+	}
+
+	get surfaces(): readonly SnowSurface[] {
+		return this.platforms;
 	}
 
 	get particles(): readonly SnowParticle[] {
@@ -401,7 +421,7 @@ export class SnowScene {
 
 	private land(flake: SnowParticle, bank: SnowBank) {
 		const surface = bank.surfaceAt(flake.x);
-		const full = bank === this.roof && surface <= bank.y - bank.maxDepth + 1;
+		const full = bank !== this.ground && surface <= bank.y - bank.maxDepth + 1;
 		if ((full || Math.random() < 0.12) && flake.vy > 43) {
 			flake.y = surface - flake.radius;
 			flake.vy *= -0.32;
@@ -432,20 +452,37 @@ export class SnowScene {
 
 		if (flake.x < -8 || flake.x > this.width + 8) return true;
 
-		const card = this.card;
-		if (card && flake.x > card.left && flake.x < card.right) {
-			const { left, right, top, bottom } = card;
-			const surface = this.roof.surfaceAt(flake.x) - flake.radius;
-			if (beforeY <= surface + 1 && flake.y >= surface && flake.vy > 0) {
-				return this.land(flake, this.roof);
+		if (flake.y > this.height + 30) {
+			// Behind the cards there are no ledges below the viewport before the footer.
+			if (flake.behindCards && this.ground.y > this.height + 30) {
+				this.ground.add(flake.x, flake.radius * 1.15);
 			}
-			if (
-				flake.y >= top &&
-				flake.y < bottom &&
-				(beforeX <= left || beforeX >= right)
-			) {
-				flake.x = beforeX <= left ? left - flake.radius : right + flake.radius;
-				flake.vx *= -0.45;
+			return true;
+		}
+
+		if (!flake.behindCards) {
+			for (const { left, right, top, bottom, bank } of this.platforms) {
+				if (flake.x <= left || flake.x >= right) continue;
+				const surface = (bank?.surfaceAt(flake.x) ?? top) - flake.radius;
+				if (beforeY <= surface + 1 && flake.y >= surface && flake.vy > 0) {
+					if (bank) return this.land(flake, bank);
+
+					// Dashboard cards deflect flakes into the gap behind the panels.
+					flake.behindCards = true;
+					flake.y = surface;
+					flake.vy *= -0.28;
+					flake.vx += flake.x < (left + right) / 2 ? -27 : 27;
+					return false;
+				}
+				if (
+					flake.y >= top &&
+					flake.y < bottom &&
+					(beforeX <= left || beforeX >= right)
+				) {
+					flake.x =
+						beforeX <= left ? left - flake.radius : right + flake.radius;
+					flake.vx *= -0.45;
+				}
 			}
 		}
 

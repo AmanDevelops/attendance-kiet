@@ -61,6 +61,7 @@ function CourseCard({
 	return (
 		<div
 			key={course.courseCode}
+			data-snow-surface
 			className={`bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in${showSnowman ? " flex flex-col" : ""}`}
 		>
 			<h3 className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-2 style-text">

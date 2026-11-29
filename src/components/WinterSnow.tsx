@@ -1,5 +1,10 @@
 import { type RefObject, useEffect, useId, useRef, useState } from "react";
-import { type Point, type SnowBank, SnowScene } from "../utils/snow";
+import {
+	type Point,
+	SnowBank,
+	SnowScene,
+	type SnowSurface,
+} from "../utils/snow";
 import {
 	addGrain,
 	createParticleSprites,
@@ -11,6 +16,7 @@ import {
 } from "../utils/snowTextures";
 
 const reducedMotion = "(prefers-reduced-motion: reduce)";
+const dashboardCardDepth = 0.32;
 function drawBank(
 	ctx: CanvasRenderingContext2D,
 	bank: SnowBank,
@@ -61,14 +67,24 @@ function drawScene(
 ) {
 	ctx.clearRect(0, 0, scene.width, scene.height);
 	drawParticles(ctx, scene.particles, sprites);
-	drawBank(ctx, scene.ground, grain);
-	drawSnowballs(ctx, scene.positions, scene.assembled, grain);
-	drawBank(ctx, scene.roof, grain);
+	if (scene.ground.y - scene.ground.maxDepth < scene.height) {
+		drawBank(ctx, scene.ground, grain);
+		drawSnowballs(ctx, scene.positions, scene.assembled, grain);
+	}
+	for (const { bank } of scene.surfaces) {
+		if (bank) drawBank(ctx, bank, grain);
+	}
 
-	if (cursor) drawSnowCursor(ctx, cursor.x, cursor.y);
+	if (cursor && scene.ground.y <= scene.height) {
+		drawSnowCursor(ctx, cursor.x, cursor.y);
+	}
 }
 
-function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
+function WinterSnow({
+	cardRef,
+}: {
+	cardRef?: RefObject<HTMLDivElement | null>;
+}) {
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const fieldRef = useRef<HTMLDivElement>(null);
 	const instructionsId = useId();
@@ -76,13 +92,13 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 
 	useEffect(() => {
 		const canvas = canvasRef.current;
-		const card = cardRef.current;
+		const card = cardRef?.current;
 		const field = fieldRef.current;
-		const host = canvas?.parentElement;
+		const host = field?.parentElement;
 		const ctx = canvas?.getContext("2d");
-		if (!canvas || !card || !host || !field || !ctx) return;
+		if (!canvas || !host || !field || !ctx || (cardRef && !card)) return;
 
-		const scene = new SnowScene();
+		const scene = new SnowScene(card ? 0 : dashboardCardDepth);
 		const preference = window.matchMedia(reducedMotion);
 		const sprites = createParticleSprites();
 		field.style.cursor = createSnowCursor();
@@ -94,36 +110,67 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 		let dragPointer: number | null = null;
 		let keyboardPoint: Point | null = null;
 		let keyboardDragging = false;
+		let layoutDirty = true;
+		let dashboardCards = new Set<HTMLElement>();
+		const loginBank = card ? new SnowBank(18, 2.4) : undefined;
 
 		function schedule() {
 			if (!frame && !document.hidden) frame = requestAnimationFrame(render);
 		}
 
-		function render(now: number) {
-			frame = 0;
-			if (!canvas || !card || !ctx) return;
-			const viewport = canvas.getBoundingClientRect();
-			const platform = card.getBoundingClientRect();
+		function invalidateLayout() {
+			layoutDirty = true;
+			schedule();
+		}
+
+		function measure(viewport: DOMRect) {
+			if (!field) return;
 			const width = Math.round(viewport.width);
 			const height = Math.round(viewport.height);
 			if (!width || !height) return;
 
+			const firstFrame = scene.width === 0;
+			const surfaces: SnowSurface[] = [];
+			for (const element of card ? [card] : dashboardCards) {
+				const bounds = element.getBoundingClientRect();
+				if (
+					!bounds.width ||
+					!bounds.height ||
+					bounds.bottom < viewport.top ||
+					bounds.top > viewport.bottom + 18
+				)
+					continue;
+
+				surfaces.push({
+					left: bounds.left - viewport.left,
+					right: bounds.right - viewport.left,
+					top: bounds.top - viewport.top,
+					bottom: bounds.bottom - viewport.top,
+					bank: loginBank,
+				});
+			}
+
+			// On a long dashboard the ground stays below the last row of cards.
+			const floorY = field.getBoundingClientRect().bottom - viewport.top - 1;
+			scene.place(width, height, surfaces, floorY);
+			if (firstFrame && running) scene.seed();
+			layoutDirty = false;
+		}
+
+		function render(now: number) {
+			frame = 0;
+			if (!canvas || !ctx) return;
+			if (card || layoutDirty) measure(canvas.getBoundingClientRect());
+			if (!scene.width || !scene.height) return;
+
 			const scale = Math.min(window.devicePixelRatio || 1, 2);
-			const pixelWidth = Math.round(width * scale);
-			const pixelHeight = Math.round(height * scale);
+			const pixelWidth = Math.round(scene.width * scale);
+			const pixelHeight = Math.round(scene.height * scale);
 			if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
 				canvas.width = pixelWidth;
 				canvas.height = pixelHeight;
 			}
 			ctx.setTransform(scale, 0, 0, scale, 0, 0);
-			const newScene = scene.width === 0;
-			scene.place(width, height, {
-				left: platform.left - viewport.left,
-				right: platform.right - viewport.left,
-				top: platform.top - viewport.top,
-				bottom: platform.bottom - viewport.top,
-			});
-			if (newScene && running) scene.seed();
 
 			if (lastTime !== null) {
 				const dt = Math.min((now - lastTime) / 1000, 1 / 30);
@@ -158,9 +205,8 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 		}
 
 		function onPointerMove(event: PointerEvent) {
-			if (!running || !canvas || !card || !(event.target instanceof Node))
-				return;
-			if (card.contains(event.target)) {
+			if (!running || !canvas || !(event.target instanceof Node)) return;
+			if (card?.contains(event.target)) {
 				lastPointer = null;
 				return;
 			}
@@ -198,6 +244,7 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 			if (event.button !== 0 || dragPointer !== null || keyboardDragging)
 				return;
 			keyboardPoint = null;
+			if (layoutDirty && canvas) measure(canvas.getBoundingClientRect());
 			schedule();
 			if (!scene.startDrag(pointerPosition(event))) return;
 			dragPointer = event.pointerId;
@@ -225,7 +272,10 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 		}
 
 		function onKeyDown(event: KeyboardEvent) {
-			if (dragPointer !== null || !scene.width || !field) return;
+			if (dragPointer !== null || !field || !canvas) return;
+			if (layoutDirty) measure(canvas.getBoundingClientRect());
+			if (!scene.width) return;
+			const floor = scene.ground.y;
 			const distance = event.shiftKey ? 4 : 12;
 			const offsets: Record<string, Point> = {
 				ArrowLeft: { x: -distance, y: 0 },
@@ -244,14 +294,14 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 			event.preventDefault();
 			keyboardPoint ??= {
 				x: Math.round(scene.width / 4),
-				y: scene.height - 10,
+				y: floor - 9,
 			};
 			if (offset) {
 				keyboardPoint = {
 					x: Math.max(6, Math.min(scene.width - 6, keyboardPoint.x + offset.x)),
 					y: Math.max(
-						scene.height - field.clientHeight + 6,
-						Math.min(scene.height - 6, keyboardPoint.y + offset.y),
+						floor - field.clientHeight + 7,
+						Math.min(floor - 5, keyboardPoint.y + offset.y),
 					),
 				};
 				if (keyboardDragging) scene.moveDrag(keyboardPoint);
@@ -273,12 +323,32 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 			schedule();
 		}
 
-		const resize = new ResizeObserver(schedule);
+		const resize = new ResizeObserver(invalidateLayout);
+		const refreshCards = () => {
+			const next = new Set(
+				host.querySelectorAll<HTMLElement>("[data-snow-surface]"),
+			);
+			for (const element of dashboardCards) {
+				if (!next.has(element)) resize.unobserve(element);
+			}
+			for (const element of next) {
+				if (!dashboardCards.has(element)) resize.observe(element);
+			}
+			dashboardCards = next;
+			invalidateLayout();
+		};
+		const changes = card ? null : new MutationObserver(refreshCards);
 		resize.observe(canvas);
-		resize.observe(card);
+		if (card) resize.observe(card);
+		else {
+			resize.observe(host);
+			changes?.observe(host, { childList: true, subtree: true });
+			refreshCards();
+			window.addEventListener("scroll", invalidateLayout, { passive: true });
+		}
 		preference.addEventListener("change", onPreferenceChange);
 		document.addEventListener("visibilitychange", onVisibilityChange);
-		card.addEventListener("animationend", schedule);
+		host.addEventListener("animationend", invalidateLayout);
 		host.addEventListener("pointermove", onPointerMove, { passive: true });
 		field.addEventListener("pointerdown", startPointerDrag);
 		field.addEventListener("pointermove", movePointerDrag);
@@ -294,7 +364,9 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 			resize.disconnect();
 			preference.removeEventListener("change", onPreferenceChange);
 			document.removeEventListener("visibilitychange", onVisibilityChange);
-			card.removeEventListener("animationend", schedule);
+			changes?.disconnect();
+			window.removeEventListener("scroll", invalidateLayout);
+			host.removeEventListener("animationend", invalidateLayout);
 			host.removeEventListener("pointermove", onPointerMove);
 			field.removeEventListener("pointerdown", startPointerDrag);
 			field.removeEventListener("pointermove", movePointerDrag);
@@ -307,13 +379,27 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 		};
 	}, [cardRef]);
 
+	const canvas = (
+		<canvas
+			ref={canvasRef}
+			inert
+			className={
+				cardRef
+					? "pointer-events-none absolute inset-0 z-0 h-full w-full"
+					: "sticky top-0 block h-dvh max-h-full w-full"
+			}
+		/>
+	);
+
 	return (
 		<>
-			<canvas
-				ref={canvasRef}
-				inert
-				className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-			/>
+			{cardRef ? (
+				canvas
+			) : (
+				<div className="pointer-events-none absolute inset-0 -z-10 overflow-clip">
+					{canvas}
+				</div>
+			)}
 			<div
 				ref={fieldRef}
 				role="application"
@@ -335,4 +421,4 @@ function LoginSnow({ cardRef }: { cardRef: RefObject<HTMLDivElement | null> }) {
 	);
 }
 
-export default LoginSnow;
+export default WinterSnow;

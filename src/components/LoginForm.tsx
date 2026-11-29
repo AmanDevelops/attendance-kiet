@@ -27,7 +27,7 @@ import {
 import { clearAuthCookies, setAuthCookie } from "../utils/jwt";
 import { encryptPassword, fetchAttendanceData } from "../utils/LoginUtils";
 import InstallExtensionPage from "./InstallExtensionPage";
-import LoginSnow from "./LoginSnow";
+import WinterSnow from "./WinterSnow";
 
 interface ApiErrorResponse {
 	error?: {
@@ -588,7 +588,7 @@ function LoginForm({
 					</form>
 				)}
 			</div>
-			<LoginSnow cardRef={cardRef} />
+			<WinterSnow cardRef={cardRef} />
 		</div>
 	);
 }
