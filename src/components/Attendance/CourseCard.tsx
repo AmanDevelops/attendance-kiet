@@ -61,19 +61,14 @@ function CourseCard({
 	return (
 		<div
 			key={course.courseCode}
-			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in"
+			className={`bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in${showSnowman ? " flex flex-col" : ""}`}
 		>
-			<div className="flex items-start justify-between gap-3">
-				<div className="min-w-0">
-					<h3 className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-2 style-text">
-						{course.courseName}
-					</h3>
-					<p className="text-sm text-gray-600 dark:text-gray-300 mb-4 style-text">
-						Code: {course.courseCode}
-					</p>
-				</div>
-				{showSnowman && <CourseSnowman />}
-			</div>
+			<h3 className="text-sm font-bold text-gray-800 dark:text-gray-100 mb-2 style-text">
+				{course.courseName}
+			</h3>
+			<p className="text-sm text-gray-600 dark:text-gray-300 mb-4 style-text">
+				Code: {course.courseCode}
+			</p>
 			<div className="space-y-4">
 				{course.attendanceCourseComponentNameInfoList.map(
 					(component, _index) => {
@@ -150,6 +145,11 @@ function CourseCard({
 					},
 				)}
 			</div>
+			{showSnowman && (
+				<div className="mt-auto -mb-5 flex justify-end pt-2">
+					<CourseSnowman />
+				</div>
+			)}
 		</div>
 	);
 }
