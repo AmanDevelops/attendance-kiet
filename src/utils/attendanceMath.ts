@@ -200,20 +200,47 @@ function withCounts(
 	};
 }
 
+/** Largest gap, in percentage points, still treated as ERP rounding. */
+const ERP_PERCENTAGE_TOLERANCE = 0.5;
+
+/**
+ * True when the ERP's own `presentPercentage` agrees with its counts, i.e.
+ * (present + extra) / periods. In that case the ERP has already decided what
+ * the subject's attendance is, and the rows must not override it.
+ */
+export function isErpAggregateConsistent(
+	component: AttendanceComponentInfo,
+): boolean {
+	const periods = toCount(component.numberOfPeriods);
+	if (periods === 0) return false;
+	const reported =
+		component.presentPercentage === null ||
+		component.presentPercentage === undefined
+			? Number.NaN
+			: Number(component.presentPercentage);
+	if (!Number.isFinite(reported)) return false;
+	const present =
+		toCount(component.numberOfPresent) +
+		toCount(component.numberOfExtraAttendance);
+	return (
+		Math.abs(reported - (present / periods) * 100) <= ERP_PERCENTAGE_TOLERANCE
+	);
+}
+
 /**
  * Reconciles one component's ERP aggregate with its daywise rows.
  *
- * The two sources disagree in both directions. The rules here are deliberately
- * conservative:
+ * The ERP aggregate is what counts for eligibility, so the rules only let the
+ * rows replace it when the ERP contradicts itself:
  *
+ * - If the ERP's `presentPercentage` matches its own counts, the aggregate is
+ *   kept as is. Otherwise ADJUSTED rows the ERP deliberately leaves out would
+ *   inflate the subject.
  * - Rows only replace the aggregate when they cover at least as many slots as
- *   the ERP has already charged for. Partial row lists (or a lab row that
- *   stands for two periods) otherwise leave the ERP numerator in place, so the
- *   fix can never make a subject's percentage lower than it was before.
+ *   the ERP has charged for. Partial row lists (or a lab row that stands for
+ *   two periods) leave the ERP numbers untouched in both directions.
  * - Special/extra attendance is kept, but any ADJUSTED row is treated as the
- *   same credit. This preserves manual OD credit while avoiding the double
- *   count the old UI had when a subject already included adjusted rows in
- *   `numberOfPresent`.
+ *   same credit, so adjusted lectures are not counted twice.
  * - An unrecognized attendance status leaves the component untouched rather
  *   than silently counting it as absent.
  */
@@ -227,20 +254,15 @@ export function reconcileComponentWithRows(
 	const base = withCounts(component, erpPresent, erpPeriods, erpExtra);
 
 	if (stats.held === 0 || stats.unknown > 0) return base;
+	if (isErpAggregateConsistent(component)) return base;
+
+	const rowsCoverErpPeriods = erpPeriods > 0 && stats.held >= erpPeriods;
+	if (!rowsCoverErpPeriods) return base;
 
 	// ADJUSTED rows already represent the special credit. Keep only the part
 	// of numberOfExtraAttendance that the rows do not account for.
 	const remainingExtra = Math.max(0, erpExtra - stats.adjusted);
-	const periods = Math.max(erpPeriods, stats.held);
-	const rowTotal = stats.attended + remainingExtra;
-	const rowsCoverErpPeriods = erpPeriods > 0 && stats.held >= erpPeriods;
+	const present = stats.attended + remainingExtra;
 
-	// If rows are complete, trust them even when they are lower than the
-	// aggregate. If they are partial, never drop below what the ERP already
-	// reported.
-	const present = rowsCoverErpPeriods
-		? rowTotal
-		: Math.max(rowTotal, erpPresent + erpExtra);
-
-	return withCounts(component, present, periods, 0);
+	return withCounts(component, present, stats.held, 0);
 }
