@@ -433,7 +433,10 @@ export default function TodayCheckup({
 	};
 
 	return (
-		<div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-8 style-border style-fade-in">
+		<div
+			data-snow-surface
+			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-8 style-border style-fade-in"
+		>
 			<div className="flex items-center justify-between gap-2">
 				<button
 					type="button"

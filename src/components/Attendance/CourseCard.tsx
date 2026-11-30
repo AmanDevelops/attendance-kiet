@@ -7,6 +7,7 @@ import {
 	resolveSubjectTarget,
 } from "../../utils/attendanceMath";
 import type { SelectedComponentType } from "../Attendance";
+import CourseSnowman from "./CourseSnowman";
 
 interface CourseCardProps {
 	onViewDaywiseAttendance: (
@@ -14,9 +15,14 @@ interface CourseCardProps {
 		component: SelectedComponentType["component"],
 	) => void;
 	course: CourseAttendanceInfo;
+	showSnowman?: boolean;
 }
 
-function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
+function CourseCard({
+	onViewDaywiseAttendance,
+	course,
+	showSnowman,
+}: CourseCardProps) {
 	const { targetPercentage, subjectOverrides } = useAppContext();
 	const subjectMissed = 0;
 	const isCustom = subjectOverrides[course.courseCode] !== undefined;
@@ -29,7 +35,8 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 	return (
 		<div
 			key={course.courseCode}
-			className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in"
+			data-snow-surface
+			className={`bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 style-border style-fade-in${showSnowman ? " flex flex-col" : ""}`}
 		>
 			<div className="flex items-start justify-between gap-2 mb-2">
 				<h3 className="flex-1 min-w-0 text-sm font-bold text-gray-800 dark:text-gray-100 style-text">
@@ -129,6 +136,11 @@ function CourseCard({ onViewDaywiseAttendance, course }: CourseCardProps) {
 					},
 				)}
 			</div>
+			{showSnowman && (
+				<div className="mt-auto -mb-5 flex justify-end pt-2">
+					<CourseSnowman />
+				</div>
+			)}
 		</div>
 	);
 }

@@ -27,6 +27,7 @@ import {
 import { clearAuthCookies, setAuthCookie } from "../utils/jwt";
 import { encryptPassword, fetchAttendanceData } from "../utils/LoginUtils";
 import InstallExtensionPage from "./InstallExtensionPage";
+import WinterSnow from "./WinterSnow";
 
 interface ApiErrorResponse {
 	error?: {
@@ -101,6 +102,7 @@ function LoginForm({
 		? Cookies.get(PASSWORD_COOKIE_NAME) || ""
 		: "";
 
+	const cardRef = useRef<HTMLDivElement>(null);
 	const usernameRef = useRef<HTMLInputElement>(null);
 	const passwordRef = useRef<HTMLInputElement>(null);
 	const rememberMeRef = useRef<HTMLInputElement>(null);
@@ -387,8 +389,11 @@ function LoginForm({
 	}
 
 	return (
-		<div className="flex flex-col mb-20 mt-20 items-center justify-center p-4">
-			<div className="style-panel style-border w-full max-w-md bg-white dark:bg-gray-800 p-8 style-fade-in">
+		<div className="relative isolate flex grow flex-col items-center justify-center px-4 pt-24 pb-32">
+			<div
+				ref={cardRef}
+				className="style-panel style-border z-10 w-full max-w-md bg-white dark:bg-gray-800 p-8 style-fade-in"
+			>
 				<div className="flex items-center justify-center mb-8">
 					<BookOpen className="h-16 w-16 text-black dark:text-white transform -rotate-12" />
 					<Sparkles className="h-8 w-8 text-black dark:text-white absolute translate-x-8 -translate-y-8" />
@@ -587,6 +592,7 @@ function LoginForm({
 					</form>
 				)}
 			</div>
+			<WinterSnow cardRef={cardRef} />
 		</div>
 	);
 }
