@@ -15,7 +15,7 @@ import {
 	reconcileComponentWithRows,
 	toCount,
 } from "./attendanceMath";
-import { fetchSubjectLectures } from "./checkup";
+import { fetchSubjectLectureBuckets, primaryLectureBucket } from "./checkup";
 
 /**
  * Row corrections are cached per student/component and invalidated when the
@@ -24,7 +24,9 @@ import { fetchSubjectLectures } from "./checkup";
  * requests. The TTL only exists to catch changes the aggregate does not
  * reveal (for example an adjusted row that leaves the totals untouched).
  */
-const CORRECTION_CACHE_KEY = "kiet_attendance_row_corrections_v1";
+// v2: v1 entries were counted from every bucket and could inflate subjects.
+const CORRECTION_CACHE_KEY = "kiet_attendance_row_corrections_v2";
+const LEGACY_CORRECTION_CACHE_KEYS = ["kiet_attendance_row_corrections_v1"];
 const CORRECTION_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const FAILED_FETCH_TTL_MS = 10 * 60 * 1000;
 const UNKNOWN_STATUS_TTL_MS = 30 * 60 * 1000;
@@ -70,6 +72,9 @@ function cacheEntryKey(
 function readCorrectionCache(): CorrectionCache {
 	if (typeof window === "undefined") return {};
 	try {
+		for (const legacyKey of LEGACY_CORRECTION_CACHE_KEYS) {
+			localStorage.removeItem(legacyKey);
+		}
 		const raw = localStorage.getItem(CORRECTION_CACHE_KEY);
 		if (!raw) return {};
 		const parsed: unknown = JSON.parse(raw);
@@ -418,7 +423,7 @@ async function runReconciliation(
 
 		let stats: ReturnType<typeof countRowAttendance> | null = null;
 		try {
-			const result = await fetchSubjectLectures(
+			const result = await fetchSubjectLectureBuckets(
 				options.token,
 				{
 					courseId: task.courseId,
@@ -430,7 +435,11 @@ async function runReconciliation(
 					bypassCache: task.bypassCache,
 				},
 			);
-			if (Array.isArray(result)) stats = countRowAttendance(result);
+			// Count only the bucket the Day-wise view shows. Rows from other
+			// buckets were inflating subjects with lectures nobody could see.
+			if (Array.isArray(result)) {
+				stats = countRowAttendance(primaryLectureBucket(result));
+			}
 		} catch (error) {
 			if (!controller.signal.aborted) {
 				console.warn(

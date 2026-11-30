@@ -395,13 +395,16 @@ async function fetchTodaysClasses(token: string, now: Date) {
  * minutes of staleness is a safe trade.
  */
 const LECTURE_CACHE_TTL_MS = 2 * 60 * 1000;
+/** One subject's lecture rows, kept per ERP bucket as returned. */
+export type LectureBuckets = LectureListProps[][];
+
 const lectureCache = new Map<
 	string,
-	{ expiresAt: number; lectures: LectureListProps[] }
+	{ expiresAt: number; buckets: LectureBuckets }
 >();
 const lectureRequests = new Map<
 	string,
-	Promise<LectureListProps[] | { error: string }>
+	Promise<LectureBuckets | { error: string }>
 >();
 
 function lectureCacheKey(payload: {
@@ -442,7 +445,7 @@ async function requestSubjectLectures(
 	payload: { courseCompId: number; courseId: number; studentId: number },
 	cacheKey: string,
 	options: FetchSubjectLecturesOptions,
-): Promise<LectureListProps[] | { error: string }> {
+): Promise<LectureBuckets | { error: string }> {
 	const authHeader = formatAuthHeader(token);
 	// One retry only: during an upstream slowdown, extra attempts multiply
 	// load and make the queue worse.
@@ -466,19 +469,16 @@ async function requestSubjectLectures(
 					timeout: 15000,
 				},
 			);
-			const buckets = Array.isArray(response.data?.data)
-				? response.data.data
-				: [];
-			// The ERP may split a subject into multiple buckets. Keep every row
-			// instead of silently dropping all but the first bucket.
-			const lectures = buckets.flatMap((bucket) =>
+			const buckets: LectureBuckets = (
+				Array.isArray(response.data?.data) ? response.data.data : []
+			).map((bucket) =>
 				Array.isArray(bucket?.lectureList) ? bucket.lectureList : [],
 			);
 			lectureCache.set(cacheKey, {
 				expiresAt: Date.now() + LECTURE_CACHE_TTL_MS,
-				lectures,
+				buckets,
 			});
-			return lectures;
+			return buckets;
 		} catch (err) {
 			if (
 				axios.isCancel(err) ||
@@ -559,17 +559,18 @@ async function requestSubjectLectures(
 }
 
 /**
- * One daywise call per subject. Failures are per-subject: the subject carries
- * an error and the rest of the report still renders.
+ * One daywise call per subject, with rows grouped by the ERP's buckets.
+ * Failures are per-subject: the subject carries an error and the rest of the
+ * report still renders.
  *
  * Concurrent callers share the same in-flight request, so opening the checkup
  * while the background reconciliation is running does not double the load.
  */
-export async function fetchSubjectLectures(
+export async function fetchSubjectLectureBuckets(
 	token: string,
 	payload: { courseCompId: number; courseId: number; studentId: number },
 	options: FetchSubjectLecturesOptions = {},
-): Promise<LectureListProps[] | { error: string }> {
+): Promise<LectureBuckets | { error: string }> {
 	if (
 		!payload.studentId ||
 		payload.studentId <= 0 ||
@@ -587,7 +588,7 @@ export async function fetchSubjectLectures(
 	if (!options.bypassCache) {
 		const cached = lectureCache.get(cacheKey);
 		if (cached && cached.expiresAt > Date.now()) {
-			return cached.lectures;
+			return cached.buckets;
 		}
 	}
 
@@ -606,6 +607,30 @@ export async function fetchSubjectLectures(
 			lectureRequests.delete(cacheKey);
 		}
 	}
+}
+
+/**
+ * Every lecture row for a subject across all ERP buckets. Used where missing
+ * a row matters more than counting it twice (checkup, holiday planner).
+ */
+export async function fetchSubjectLectures(
+	token: string,
+	payload: { courseCompId: number; courseId: number; studentId: number },
+	options: FetchSubjectLecturesOptions = {},
+): Promise<LectureListProps[] | { error: string }> {
+	const result = await fetchSubjectLectureBuckets(token, payload, options);
+	return Array.isArray(result) ? result.flat() : result;
+}
+
+/**
+ * The rows the Day-wise view shows: the first bucket only. Attendance counts
+ * are rebuilt from these so the numbers always match what the student can
+ * see and check.
+ */
+export function primaryLectureBucket(
+	buckets: LectureBuckets,
+): LectureListProps[] {
+	return buckets[0] ?? [];
 }
 
 /**
