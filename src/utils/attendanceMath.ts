@@ -267,37 +267,107 @@ export function reconcileComponentWithRows(
 	return withCounts(component, present, stats.held, 0);
 }
 
+export const DEFAULT_TARGET_PERCENTAGE = 75;
+export const MIN_TARGET_PERCENTAGE = 60;
+export const MAX_TARGET_PERCENTAGE = 90;
+
+/** Clamps and rounds a percentage value into `[min, max]`, falling back safely. */
+export function clampTargetPercentage(
+	value: unknown,
+	fallback: number = DEFAULT_TARGET_PERCENTAGE,
+	min: number = 0,
+	max: number = 100,
+): number {
+	const clamp = (n: number) => Math.max(min, Math.min(max, Math.round(n)));
+	if (typeof value === "number" && Number.isFinite(value)) {
+		return clamp(value);
+	}
+	if (typeof fallback === "number" && Number.isFinite(fallback)) {
+		return clamp(fallback);
+	}
+	return clamp(DEFAULT_TARGET_PERCENTAGE);
+}
+
+/** Converts a target percentage within `[MIN, MAX]` to a `[0, 100]` slider fill percentage. */
+export function sliderProgressPercent(
+	value: number,
+	min: number = MIN_TARGET_PERCENTAGE,
+	max: number = MAX_TARGET_PERCENTAGE,
+): number {
+	if (max <= min) return 0;
+	const clamped = clampTargetPercentage(
+		value,
+		DEFAULT_TARGET_PERCENTAGE,
+		min,
+		max,
+	);
+	return ((clamped - min) / (max - min)) * 100;
+}
+
 export interface AttendanceProjection {
 	status: "safe" | "warning";
 	message: string;
 }
 
+/**
+ * Resolves the target attendance percentage for a subject: returns the clamped
+ * per-course override when present, otherwise falls back to the global target.
+ */
 export function resolveSubjectTarget(
 	courseCode: string,
 	subjectOverrides: Record<string, number> = {},
-	globalCriteria: number = 75,
+	globalCriteria: number = DEFAULT_TARGET_PERCENTAGE,
 ): number {
-	const override = subjectOverrides[courseCode];
-	if (typeof override === "number" && Number.isFinite(override)) {
-		return Math.max(0, Math.min(100, Math.round(override)));
+	const fallback = clampTargetPercentage(
+		globalCriteria,
+		DEFAULT_TARGET_PERCENTAGE,
+	);
+	if (!Object.hasOwn(subjectOverrides, courseCode)) {
+		return fallback;
 	}
-	const fallback =
-		typeof globalCriteria === "number" && Number.isFinite(globalCriteria)
-			? globalCriteria
-			: 75;
-	return Math.max(0, Math.min(100, Math.round(fallback)));
+	return clampTargetPercentage(subjectOverrides[courseCode], fallback);
 }
 
+/**
+ * Exact check for whether `present / total` meets `targetPercentage` without
+ * IEEE-754 floating-point boundary drift (e.g. `29 / 100 * 100 < 29`).
+ */
+export function meetsAttendanceTarget(
+	present: number,
+	total: number,
+	targetPercentage: number = DEFAULT_TARGET_PERCENTAGE,
+): boolean {
+	const safeTotal = toCount(total);
+	if (safeTotal <= 0) return false;
+	const safePresent = toCount(present);
+	const target = clampTargetPercentage(
+		targetPercentage,
+		DEFAULT_TARGET_PERCENTAGE,
+	);
+	return safePresent * 100 >= target * safeTotal;
+}
+
+/**
+ * Computes how many classes can still be missed or must be attended next to
+ * meet `targetPercentage`, using scaled integer arithmetic at boundaries.
+ */
 export function calculateAttendanceProjection(
 	present: number,
 	total: number,
-	targetPercentage: number = 75,
+	targetPercentage: number = DEFAULT_TARGET_PERCENTAGE,
 ): AttendanceProjection {
-	if (total === 0) {
+	const safeTotal = toCount(total);
+	if (safeTotal === 0) {
 		return { status: "safe", message: "No classes held yet." };
 	}
 
-	if (targetPercentage <= 0) {
+	const safePresent = toCount(present);
+	const target = clampTargetPercentage(
+		targetPercentage,
+		DEFAULT_TARGET_PERCENTAGE,
+	);
+
+	if (target <= 0) {
 		return {
 			status: "safe",
 			message:
@@ -305,8 +375,8 @@ export function calculateAttendanceProjection(
 		};
 	}
 
-	if (targetPercentage >= 100) {
-		if (present < total) {
+	if (target >= 100) {
+		if (safePresent < safeTotal) {
 			return {
 				status: "warning",
 				message: "100% attendance is no longer mathematically achievable",
@@ -318,13 +388,13 @@ export function calculateAttendanceProjection(
 		};
 	}
 
-	const currentPercentage = (present / total) * 100;
+	const scaledPresent = safePresent * 100;
+	const scaledTarget = target * safeTotal;
 
-	if (currentPercentage >= targetPercentage) {
-		const target = targetPercentage / 100;
+	if (scaledPresent >= scaledTarget) {
 		const canMiss = Math.max(
 			0,
-			Math.floor((present - target * total) / target),
+			Math.floor((scaledPresent - scaledTarget) / target),
 		);
 		return {
 			status: "safe",
@@ -335,10 +405,9 @@ export function calculateAttendanceProjection(
 		};
 	}
 
-	const target = targetPercentage / 100;
 	const needToAttend = Math.max(
 		1,
-		Math.ceil((target * total - present) / (1 - target)),
+		Math.ceil((scaledTarget - scaledPresent) / (100 - target)),
 	);
 	return {
 		status: "warning",

@@ -1,13 +1,27 @@
 import { RotateCcw, Sliders, X } from "lucide-react";
-import { useEffect } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useAppContext } from "../../contexts/AppContext";
-import { resolveSubjectTarget } from "../../utils/attendanceMath";
+import {
+	MAX_TARGET_PERCENTAGE,
+	MIN_TARGET_PERCENTAGE,
+	resolveSubjectTarget,
+	sliderProgressPercent,
+} from "../../utils/attendanceMath";
 
 interface CustomizeSubjectsModalProps {
 	isOpen: boolean;
 	onClose: () => void;
 }
+
+const FOCUSABLE_SELECTOR = [
+	"a[href]",
+	"button:not([disabled])",
+	"input:not([disabled])",
+	"select:not([disabled])",
+	"textarea:not([disabled])",
+	"[tabindex]:not([tabindex='-1'])",
+].join(", ");
 
 export default function CustomizeSubjectsModal({
 	isOpen,
@@ -22,24 +36,57 @@ export default function CustomizeSubjectsModal({
 		resetAllSubjectOverrides,
 	} = useAppContext();
 
+	const dialogRef = useRef<HTMLDivElement>(null);
+	const closeButtonRef = useRef<HTMLButtonElement>(null);
+	const onCloseRef = useRef(onClose);
+	onCloseRef.current = onClose;
+
 	useEffect(() => {
 		if (!isOpen) return;
 
+		const previouslyFocused =
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
+		const originalOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+
+		// Move keyboard focus into the dialog on open.
+		const focusFrame = window.requestAnimationFrame(() => {
+			closeButtonRef.current?.focus();
+		});
+
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Escape") {
-				onClose();
+				onCloseRef.current();
+				return;
+			}
+			if (e.key !== "Tab" || !dialogRef.current) return;
+
+			const focusable = Array.from(
+				dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+			);
+			if (focusable.length === 0) return;
+
+			const first = focusable[0];
+			const last = focusable[focusable.length - 1];
+			if (e.shiftKey && document.activeElement === first) {
+				e.preventDefault();
+				last.focus();
+			} else if (!e.shiftKey && document.activeElement === last) {
+				e.preventDefault();
+				first.focus();
 			}
 		};
 
 		window.addEventListener("keydown", handleKeyDown);
-		const originalOverflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-
 		return () => {
+			window.cancelAnimationFrame(focusFrame);
 			window.removeEventListener("keydown", handleKeyDown);
 			document.body.style.overflow = originalOverflow;
+			previouslyFocused?.focus();
 		};
-	}, [isOpen, onClose]);
+	}, [isOpen]);
 
 	if (!isOpen || typeof document === "undefined") return null;
 
@@ -48,78 +95,87 @@ export default function CustomizeSubjectsModal({
 
 	return createPortal(
 		<div
-			className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4"
+			className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 dark:bg-black/60 backdrop-blur-[3px] p-3 sm:p-4"
+			onClick={(e) => {
+				if (e.target === e.currentTarget) onClose();
+			}}
+			onKeyDown={(e) => {
+				if (e.key === "Escape") onClose();
+			}}
 			role="dialog"
 			aria-modal="true"
 			aria-labelledby="customize-subjects-title"
 		>
-			{/* Dark Backdrop */}
 			<div
-				className="fixed inset-0 bg-black/50 backdrop-blur-xs style-fade-opacity"
-				onClick={onClose}
-				aria-hidden="true"
-			/>
-
-			{/* Modal Dialog Content */}
-			<div className="relative z-10 bg-white dark:bg-gray-800 w-[92vw] max-w-lg max-h-[85vh] flex flex-col rounded-lg style-border style-fade-in shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] dark:shadow-[6px_6px_0px_0px_rgba(255,255,255,0.9)] overflow-hidden">
-				{/* Sticky Header */}
-				<div className="shrink-0 flex items-start justify-between p-4 border-b-2 border-black dark:border-gray-400 bg-gray-50 dark:bg-gray-900 rounded-t-lg">
-					<div className="pr-3">
+				ref={dialogRef}
+				className="relative bg-white dark:bg-gray-800 w-full max-w-lg max-h-[85vh] flex flex-col rounded-lg style-border style-fade-in overflow-hidden"
+			>
+				<div className="shrink-0 flex items-start justify-between gap-3 p-4 border-b-2 border-black dark:border-gray-600 bg-gray-50 dark:bg-gray-900">
+					<div className="min-w-0">
 						<div className="flex items-center gap-2">
-							<Sliders className="w-4 h-4 text-black dark:text-white shrink-0" />
+							<Sliders className="w-4 h-4 text-black dark:text-gray-100 shrink-0" />
 							<h2
 								id="customize-subjects-title"
-								className="text-sm sm:text-base font-black uppercase tracking-wider style-text text-gray-900 dark:text-gray-100"
+								className="text-sm sm:text-base font-black style-text text-gray-900 dark:text-gray-100"
 							>
 								Customize by Subject
 							</h2>
 						</div>
 						<p className="text-[11px] sm:text-xs text-gray-600 dark:text-gray-300 mt-1">
-							Set custom target criteria per course. Non-customized subjects
-							follow the global target ({targetPercentage}%).
+							Set custom target criteria per course. Other subjects follow the
+							global target (
+							<span className="font-semibold tabular-nums">
+								{targetPercentage}%
+							</span>
+							).
 						</p>
 					</div>
 					<button
+						ref={closeButtonRef}
 						type="button"
 						onClick={onClose}
 						aria-label="Close customize modal"
-						className="p-1 text-black dark:text-white hover:bg-gray-200 dark:hover:bg-gray-700 border-2 border-black dark:border-gray-400 rounded transition-transform active:scale-95 cursor-pointer shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] dark:shadow-[1px_1px_0px_0px_rgba(255,255,255,1)] shrink-0"
+						className="p-1.5 text-black dark:text-gray-100 bg-white dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border-2 border-black dark:border-gray-400 rounded shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] transition-colors cursor-pointer shrink-0"
 					>
 						<X className="w-4 h-4" />
 					</button>
 				</div>
 
-				{/* Scrollable Body */}
-				<div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 custom-table-scroll min-h-0">
+				<div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-0">
 					{courses.length === 0 ? (
 						<p className="text-sm text-gray-500 dark:text-gray-400 text-center py-6">
 							No course attendance records found.
 						</p>
 					) : (
 						courses.map((course) => {
-							const isCustom =
-								subjectOverrides[course.courseCode] !== undefined;
+							const isCustom = Object.hasOwn(
+								subjectOverrides,
+								course.courseCode,
+							);
 							const currentTarget = resolveSubjectTarget(
 								course.courseCode,
 								subjectOverrides,
 								targetPercentage,
 							);
+							const sliderId = `subject-target-${course.courseCode}`;
 
 							return (
 								<div
 									key={course.courseCode}
-									className={`p-3 rounded-md border-2 border-black dark:border-gray-400 transition-colors ${
+									className={`p-3 rounded-md border-2 transition-colors ${
 										isCustom
-											? "bg-amber-50/70 dark:bg-amber-950/25 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,0.4)]"
-											: "bg-white dark:bg-gray-800"
+											? "bg-amber-50 border-amber-400 dark:bg-amber-950 dark:border-amber-700"
+											: "bg-white border-gray-300 dark:bg-gray-800 dark:border-gray-600"
 									}`}
 								>
-									{/* Top Row: Name, code, custom tag, badge, reset button */}
-									<div className="flex items-center justify-between gap-2 mb-2">
+									<div className="flex items-center justify-between gap-2 mb-2.5">
 										<div className="min-w-0 flex-1 flex items-baseline gap-1.5 overflow-hidden">
-											<h3 className="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100 truncate">
+											<label
+												htmlFor={sliderId}
+												className="text-xs sm:text-sm font-bold text-gray-900 dark:text-gray-100 truncate cursor-pointer"
+											>
 												{course.courseName}
-											</h3>
+											</label>
 											<span className="text-[10px] sm:text-[11px] font-mono text-gray-500 dark:text-gray-400 shrink-0">
 												({course.courseCode})
 											</span>
@@ -127,11 +183,11 @@ export default function CustomizeSubjectsModal({
 
 										<div className="flex items-center gap-1.5 shrink-0">
 											{isCustom && (
-												<span className="text-[10px] font-black uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950 px-1.5 py-0.5 border border-amber-400 dark:border-amber-700 rounded-sm">
+												<span className="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-200 bg-amber-100 dark:bg-amber-950 px-1.5 py-0.5 border border-amber-400 dark:border-amber-700 rounded-sm">
 													Custom
 												</span>
 											)}
-											<span className="inline-flex items-center justify-center min-w-[3rem] px-1.5 py-0.5 text-xs font-black bg-black text-white dark:bg-white dark:text-black border-2 border-black dark:border-gray-400 shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] dark:shadow-[1px_1px_0px_0px_rgba(255,255,255,1)]">
+											<span className="inline-flex items-center justify-center min-w-12 px-1.5 py-0.5 text-xs font-black tabular-nums rounded-sm bg-black text-white dark:bg-gray-700 dark:text-gray-100 border border-black dark:border-gray-400">
 												{currentTarget}%
 											</span>
 											{isCustom && (
@@ -141,7 +197,8 @@ export default function CustomizeSubjectsModal({
 														removeSubjectOverride(course.courseCode)
 													}
 													aria-label={`Reset ${course.courseCode} to global criteria`}
-													className="p-1 text-gray-700 dark:text-gray-200 hover:text-black dark:hover:text-white bg-white dark:bg-gray-700 border-2 border-black dark:border-gray-400 rounded transition-transform active:scale-95 cursor-pointer shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] dark:shadow-[1px_1px_0px_0px_rgba(255,255,255,1)]"
+													title={`Reset ${course.courseCode} to ${targetPercentage}%`}
+													className="p-1.5 text-gray-700 dark:text-gray-200 hover:text-black dark:hover:text-gray-100 bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border-2 border-black dark:border-gray-400 rounded shadow-[2px_2px_0_#000] dark:shadow-[2px_2px_0_#fff] transition-colors cursor-pointer"
 												>
 													<RotateCcw className="w-3.5 h-3.5" />
 												</button>
@@ -149,40 +206,39 @@ export default function CustomizeSubjectsModal({
 										</div>
 									</div>
 
-									{/* Bottom: Full-width slider */}
-									<div className="pt-1">
-										<input
-											type="range"
-											min="0"
-											max="100"
-											step="1"
-											value={currentTarget}
-											onChange={(e) =>
-												setSubjectOverride(
-													course.courseCode,
-													Number(e.target.value),
-												)
-											}
-											aria-label={`${course.courseName} attendance criteria`}
-											aria-valuemin={0}
-											aria-valuemax={100}
-											aria-valuenow={currentTarget}
-											className="criteria-slider w-full"
-										/>
-									</div>
+									<input
+										id={sliderId}
+										type="range"
+										min={MIN_TARGET_PERCENTAGE}
+										max={MAX_TARGET_PERCENTAGE}
+										step={1}
+										value={currentTarget}
+										onChange={(e) =>
+											setSubjectOverride(
+												course.courseCode,
+												Number(e.target.value),
+											)
+										}
+										aria-label={`${course.courseName} attendance criteria`}
+										style={
+											{
+												"--slider-progress": `${sliderProgressPercent(currentTarget)}%`,
+											} as CSSProperties
+										}
+										className="criteria-slider w-full"
+									/>
 								</div>
 							);
 						})
 					)}
 				</div>
 
-				{/* Sticky Footer */}
-				<div className="shrink-0 flex items-center justify-between p-3 sm:p-4 border-t-2 border-black dark:border-gray-400 bg-gray-50 dark:bg-gray-900 rounded-b-lg gap-2">
+				<div className="shrink-0 flex items-center justify-between p-3 sm:p-4 border-t-2 border-black dark:border-gray-600 bg-gray-50 dark:bg-gray-900 gap-2">
 					<button
 						type="button"
 						onClick={resetAllSubjectOverrides}
 						disabled={activeOverrideCount === 0}
-						className="px-3 py-1.5 text-xs font-bold border-2 border-black dark:border-gray-400 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] transition-transform active:scale-95 cursor-pointer style-text"
+						className="style-border style-text px-3 py-1.5 text-xs font-bold bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
 					>
 						Reset All to Global
 					</button>
@@ -190,7 +246,7 @@ export default function CustomizeSubjectsModal({
 					<button
 						type="button"
 						onClick={onClose}
-						className="px-4 py-1.5 text-xs font-bold border-2 border-black dark:border-gray-400 bg-black text-white dark:bg-white dark:text-black hover:bg-gray-900 dark:hover:bg-gray-100 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] dark:shadow-[2px_2px_0px_0px_rgba(255,255,255,1)] transition-transform active:scale-95 cursor-pointer style-text"
+						className="style-border style-text px-4 py-1.5 text-xs font-bold bg-black text-white dark:bg-gray-200 dark:text-gray-900 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors cursor-pointer"
 					>
 						Done
 					</button>

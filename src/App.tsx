@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Attendance from "./components/Attendance";
 import ExtensionUpdateNotice from "./components/ExtensionUpdateNotice";
 import Footer from "./components/Footer";
 import LoginForm from "./components/LoginForm";
 import TnC from "./components/TnC";
-import { AttendanceDataContext } from "./contexts/AppContext";
-import { TARGET_PERCENTAGE } from "./types/constants";
+import {
+	AttendanceDataContext,
+	useAttendanceCriteria,
+} from "./contexts/AppContext";
 import type { StudentDetails } from "./types/response";
 import {
 	applyCachedAttendanceCorrections,
@@ -32,50 +34,15 @@ function App() {
 	const [attendanceData, setAttendanceData] = useState<StudentDetails | null>(
 		null,
 	);
-	// Pure in-memory criteria state. Always defaults to 75 and {} on refresh/login.
-	const [targetPercentage, setTargetPercentageState] =
-		useState<number>(TARGET_PERCENTAGE);
-
-	const setTargetPercentage = (val: number) => {
-		setTargetPercentageState(Math.max(0, Math.min(100, Math.round(val))));
-	};
-
-	const [subjectOverrides, setSubjectOverrides] = useState<
-		Record<string, number>
-	>({});
-
-	const setSubjectOverride = (courseCode: string, target: number) => {
-		const clamped = Math.max(0, Math.min(100, Math.round(target)));
-		setSubjectOverrides((prev) => ({ ...prev, [courseCode]: clamped }));
-	};
-
-	const removeSubjectOverride = (courseCode: string) => {
-		setSubjectOverrides((prev) => {
-			if (!(courseCode in prev)) return prev;
-			const next = { ...prev };
-			delete next[courseCode];
-			return next;
-		});
-	};
-
-	const resetAllSubjectOverrides = () => {
-		setSubjectOverrides({});
-	};
-
-	const clearAttendanceCriteria = useCallback(() => {
-		setTargetPercentageState(TARGET_PERCENTAGE);
-		setSubjectOverrides({});
-	}, []);
-
-	// Clean up any legacy saved criteria keys from previous versions on mount
-	useEffect(() => {
-		try {
-			localStorage.removeItem("attendance_target_percentage");
-			localStorage.removeItem("attendance_subject_overrides");
-		} catch {
-			// Ignore storage errors
-		}
-	}, []);
+	const {
+		targetPercentage,
+		setTargetPercentage,
+		subjectOverrides,
+		setSubjectOverride,
+		removeSubjectOverride,
+		resetAllSubjectOverrides,
+		clearAttendanceCriteria,
+	} = useAttendanceCriteria();
 
 	const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
@@ -194,8 +161,32 @@ function App() {
 		return () => clearTimeout(timer);
 	}, [isLoggedIn, clearAttendanceCriteria]);
 
+	const contextValue = useMemo(
+		() => ({
+			attendanceData,
+			setAttendanceData,
+			targetPercentage,
+			setTargetPercentage,
+			subjectOverrides,
+			setSubjectOverride,
+			removeSubjectOverride,
+			resetAllSubjectOverrides,
+			clearAttendanceCriteria,
+		}),
+		[
+			attendanceData,
+			targetPercentage,
+			setTargetPercentage,
+			subjectOverrides,
+			setSubjectOverride,
+			removeSubjectOverride,
+			resetAllSubjectOverrides,
+			clearAttendanceCriteria,
+		],
+	);
+
 	return (
-		<div className="min-h-screen bg-gray-100 text-black dark:bg-gray-950 dark:text-gray-100 flex flex-col overflow-x-hidden">
+		<div className="min-h-screen bg-gray-100 text-black dark:bg-gray-950 dark:text-gray-100 flex flex-col">
 			{showGreenBanner && (
 				<div className="overflow-hidden m-auto bg-green-100 dark:bg-green-900 w-full">
 					<div className="py-2 text-center text-sm font-medium text-green-600 dark:text-green-300">
@@ -215,19 +206,7 @@ function App() {
 			)}
 			<ExtensionUpdateNotice />
 			<div className="grow flex flex-col justify-center">
-				<AttendanceDataContext.Provider
-					value={{
-						attendanceData,
-						setAttendanceData,
-						targetPercentage,
-						setTargetPercentage,
-						subjectOverrides,
-						setSubjectOverride,
-						removeSubjectOverride,
-						resetAllSubjectOverrides,
-						clearAttendanceCriteria,
-					}}
-				>
+				<AttendanceDataContext.Provider value={contextValue}>
 					{!attendanceData ? (
 						isTnCVisible ? (
 							<TnC setIsPasswordVisible={setIsTnCVisible} />

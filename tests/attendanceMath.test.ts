@@ -6,12 +6,15 @@ import type {
 } from "../src/types/response.ts";
 import {
 	calculateAttendanceProjection,
+	clampTargetPercentage,
 	componentFingerprint,
 	countRowAttendance,
 	isErpAggregateConsistent,
+	meetsAttendanceTarget,
 	needsRowFetch,
 	reconcileComponentWithRows,
 	resolveSubjectTarget,
+	sliderProgressPercent,
 	toCount,
 } from "../src/utils/attendanceMath.ts";
 
@@ -557,4 +560,50 @@ test("resolveSubjectTarget: in-memory fresh session defaults all subjects to 75%
 			75,
 		);
 	}
+});
+
+test("clampTargetPercentage: sanitizes NaN, Infinity, floats, and out-of-range values", () => {
+	assert.equal(clampTargetPercentage(Number.NaN), 75);
+	assert.equal(clampTargetPercentage(Number.POSITIVE_INFINITY, 60), 60);
+	assert.equal(clampTargetPercentage(undefined, 80), 80);
+	assert.equal(clampTargetPercentage(-5), 0);
+	assert.equal(clampTargetPercentage(120), 100);
+	assert.equal(clampTargetPercentage(74.6), 75);
+	assert.equal(clampTargetPercentage(74.4), 74);
+});
+
+test("resolveSubjectTarget: ignores inherited Object.prototype keys", () => {
+	assert.equal(resolveSubjectTarget("toString", {}, 65), 65);
+	assert.equal(resolveSubjectTarget("constructor", {}, 65), 65);
+});
+
+test("meetsAttendanceTarget & calculateAttendanceProjection: exact integer boundaries avoid float drift", () => {
+	// (29 / 100) * 100 === 28.999999999999996 in IEEE-754 float math.
+	assert.equal(meetsAttendanceTarget(29, 100, 29), true);
+	const exactBoundary = calculateAttendanceProjection(29, 100, 29);
+	assert.equal(exactBoundary.status, "safe");
+	assert.equal(exactBoundary.message, "Try not to miss any more classes");
+
+	// (14 - 0.28 * 25) / 0.28 === 24.999999999999996 in float math; exact answer is 25.
+	const exactMiss = calculateAttendanceProjection(14, 25, 28);
+	assert.equal(exactMiss.status, "safe");
+	assert.equal(exactMiss.message, "You can miss 25 classes only");
+
+	// (0.55 * 10 - 1) / (1 - 0.55) === 10.000000000000002 in float math; exact answer is 10.
+	const exactAttend = calculateAttendanceProjection(1, 10, 55);
+	assert.equal(exactAttend.status, "warning");
+	assert.equal(exactAttend.message, "Need to attend next 10 classes");
+
+	// Zero classes held is not treated as meeting a target percentage.
+	assert.equal(meetsAttendanceTarget(0, 0, 75), false);
+});
+
+test("clampTargetPercentage & sliderProgressPercent: 60-90% bounds map cleanly to slider progress", () => {
+	assert.equal(clampTargetPercentage(50, 75, 60, 90), 60);
+	assert.equal(clampTargetPercentage(95, 75, 60, 90), 90);
+	assert.equal(sliderProgressPercent(60), 0);
+	assert.equal(sliderProgressPercent(75), 50);
+	assert.equal(sliderProgressPercent(90), 100);
+	assert.equal(sliderProgressPercent(50), 0);
+	assert.equal(sliderProgressPercent(100), 100);
 });

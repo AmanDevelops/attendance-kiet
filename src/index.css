@@ -389,25 +389,22 @@ html.dark .dark\:focus\:ring-white:focus {
 	background: oklch(0.42 0.008 265);
 }
 
-/* ── Criteria Range Slider (Neo-brutalist) ─────────────────── */
+/* ── Criteria Range Slider ──────────────────────────────────── */
 
 .criteria-slider {
 	-webkit-appearance: none;
 	appearance: none;
-	height: 8px;
-	background: #e5e7eb;
-	border: 2px solid #000;
+	height: 10px;
+	background: linear-gradient(
+		to right,
+		var(--color-fg) var(--slider-progress, 0%),
+		var(--progress-track) var(--slider-progress, 0%)
+	);
+	border: 2px solid var(--color-border);
 	border-radius: 9999px;
 	outline: none;
 	cursor: pointer;
-	box-shadow: 2px 2px 0 #000;
-	transition: background-color 0.2s;
-}
-
-html.dark .criteria-slider {
-	background: #374151;
-	border-color: #9ca3af;
-	box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.4);
+	box-shadow: 2px 2px 0 var(--color-shadow);
 }
 
 .criteria-slider::-webkit-slider-thumb {
@@ -415,59 +412,49 @@ html.dark .criteria-slider {
 	appearance: none;
 	width: 18px;
 	height: 18px;
-	background: #000;
-	border: 2px solid #000;
+	background: var(--color-fg);
+	border: 2px solid var(--color-surface);
 	border-radius: 4px;
 	cursor: pointer;
-	box-shadow: 1px 1px 0 #000;
+	box-shadow: 0 0 0 2px var(--color-border);
 	transition: transform 0.1s ease;
 }
 
 .criteria-slider::-webkit-slider-thumb:hover {
-	transform: scale(1.15);
+	transform: scale(1.1);
 }
 
 .criteria-slider::-webkit-slider-thumb:active {
 	transform: scale(0.95);
 }
 
-html.dark .criteria-slider::-webkit-slider-thumb {
-	background: #fff;
-	border-color: #fff;
-	box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.8);
-}
-
 .criteria-slider::-moz-range-thumb {
 	width: 18px;
 	height: 18px;
-	background: #000;
-	border: 2px solid #000;
+	background: var(--color-fg);
+	border: 2px solid var(--color-surface);
 	border-radius: 4px;
 	cursor: pointer;
-	box-shadow: 1px 1px 0 #000;
+	box-shadow: 0 0 0 2px var(--color-border);
 	transition: transform 0.1s ease;
 }
 
 .criteria-slider::-moz-range-thumb:hover {
-	transform: scale(1.15);
+	transform: scale(1.1);
 }
 
 .criteria-slider::-moz-range-thumb:active {
 	transform: scale(0.95);
 }
 
-html.dark .criteria-slider::-moz-range-thumb {
-	background: #fff;
-	border-color: #fff;
-	box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.8);
-}
-
 .criteria-slider:focus-visible {
-	outline: 2px solid #000;
-	outline-offset: 2px;
+	outline: 2px solid var(--color-border);
+	outline-offset: 3px;
 }
 
-html.dark .criteria-slider:focus-visible {
-	outline-color: #fff;
+@media (prefers-reduced-motion: reduce) {
+	.criteria-slider::-webkit-slider-thumb,
+	.criteria-slider::-moz-range-thumb {
+		transition: none;
+	}
 }
-
