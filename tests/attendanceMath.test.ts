@@ -8,6 +8,7 @@ import {
 	calculateAttendanceProjection,
 	componentFingerprint,
 	countRowAttendance,
+	isErpAggregateConsistent,
 	needsRowFetch,
 	reconcileComponentWithRows,
 	resolveSubjectTarget,
@@ -365,6 +366,65 @@ test("needsRowFetch skips fresh matching corrections and retries stale ones", ()
 		),
 		true,
 	);
+});
+
+test("a self-consistent ERP aggregate is never raised by ADJUSTED rows", () => {
+	// ERP: 30/40 = 75%, and its own percentage agrees. The rows carry 4
+	// ADJUSTED lectures the ERP deliberately does not credit.
+	const erp = component({
+		numberOfPeriods: 40,
+		numberOfPresent: 30,
+		presentPercentage: 75,
+	});
+	assert.equal(isErpAggregateConsistent(erp), true);
+	const result = reconcileComponentWithRows(
+		erp,
+		countRowAttendance(rows(30, 4, 6)),
+	);
+	assert.equal(result.numberOfPresent, 30);
+	assert.equal(result.numberOfPeriods, 40);
+});
+
+test("a rounded ERP percentage still counts as consistent", () => {
+	const erp = component({
+		numberOfPeriods: 70,
+		numberOfPresent: 52,
+		numberOfExtraAttendance: 8,
+		presentPercentage: 85.71,
+	});
+	assert.equal(isErpAggregateConsistent(erp), true);
+	assert.equal(
+		isErpAggregateConsistent({ ...erp, presentPercentage: 74.29 }),
+		false,
+	);
+	assert.equal(
+		isErpAggregateConsistent({ ...erp, presentPercentage: null }),
+		false,
+	);
+});
+
+test("IT311E still corrects when the ERP percentage contradicts its counts", () => {
+	const result = reconcileComponentWithRows(
+		component({
+			numberOfPeriods: 70,
+			numberOfPresent: 52,
+			presentPercentage: 85.71,
+		}),
+		countRowAttendance(rows(52, 8, 10)),
+	);
+	assert.equal(result.numberOfPresent, 60);
+	assert.equal(result.numberOfPeriods, 70);
+});
+
+test("partial rows cannot raise the ERP aggregate", () => {
+	// 35 rows for 40 ERP periods, with more attended rows than ERP present.
+	const result = reconcileComponentWithRows(
+		component({ numberOfPeriods: 40, numberOfPresent: 30 }),
+		countRowAttendance(rows(28, 5, 2)),
+	);
+	assert.equal(result.numberOfPresent, 30);
+	assert.equal(result.numberOfPeriods, 40);
+	assert.equal(result.numberOfExtraAttendance, 0);
 });
 
 test("calculateAttendanceProjection: 0 total classes returns safe and no classes message", () => {
