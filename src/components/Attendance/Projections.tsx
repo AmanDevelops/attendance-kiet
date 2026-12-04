@@ -16,6 +16,18 @@ type ClassEntry = ScheduleEntry & {
 	formattedEnd: string;
 };
 
+type ClassMark = "absent" | "present";
+
+type MarkedClass = {
+	mark: ClassMark;
+	courseCode: string;
+};
+
+type AttendanceDelta = {
+	periods: number;
+	present: number;
+};
+
 function formatShortTime(timeString: string) {
 	if (!timeString) return "";
 	const timePart = timeString.split(" ")[1] || "";
@@ -29,13 +41,13 @@ function formatShortTime(timeString: string) {
 
 export default function Projections() {
 	const [schedule, setSchedule] = useState<ScheduleEntry[]>([]);
-	const [missedClasses, setMissedClasses] = useState<Set<string>>(new Set());
+	const [classMarks, setClassMarks] = useState<Map<string, MarkedClass>>(
+		new Map(),
+	);
 	const { setAttendanceData } = useAppContext();
 
 	const updateProjectedAttendance = useCallback(
-		(courseCode: string, action: "add" | "subtract") => {
-			const adjustment = action === "add" ? 1 : -1;
-
+		(courseCode: string, delta: AttendanceDelta, stillProjected: boolean) => {
 			setAttendanceData((prevData) => {
 				if (!prevData) return prevData;
 
@@ -51,8 +63,10 @@ export default function Projections() {
 						updatedNameInfoList[0] = {
 							...updatedNameInfoList[0],
 							numberOfPeriods:
-								updatedNameInfoList[0].numberOfPeriods + adjustment,
-							isProjected: action === "add",
+								updatedNameInfoList[0].numberOfPeriods + delta.periods,
+							numberOfPresent:
+								updatedNameInfoList[0].numberOfPresent + delta.present,
+							isProjected: stillProjected,
 						};
 
 						return {
@@ -193,17 +207,28 @@ export default function Projections() {
 
 	const handleClassToggle = useCallback(
 		(classStart: string, courseCode: string) => {
-			const nextSet = new Set(missedClasses);
-			if (nextSet.has(classStart)) {
-				nextSet.delete(classStart);
-				updateProjectedAttendance(courseCode, "subtract");
+			const nextMarks = new Map(classMarks);
+			const currentMark = nextMarks.get(classStart)?.mark;
+			let delta: AttendanceDelta;
+
+			if (currentMark === "absent") {
+				nextMarks.set(classStart, { mark: "present", courseCode });
+				delta = { periods: 0, present: 1 };
+			} else if (currentMark === "present") {
+				nextMarks.delete(classStart);
+				delta = { periods: -1, present: -1 };
 			} else {
-				nextSet.add(classStart);
-				updateProjectedAttendance(courseCode, "add");
+				nextMarks.set(classStart, { mark: "absent", courseCode });
+				delta = { periods: 1, present: 0 };
 			}
-			setMissedClasses(nextSet);
+
+			const stillProjected = Array.from(nextMarks.values()).some(
+				(marked) => marked.courseCode === courseCode,
+			);
+			updateProjectedAttendance(courseCode, delta, stillProjected);
+			setClassMarks(nextMarks);
 		},
-		[missedClasses, updateProjectedAttendance],
+		[classMarks, updateProjectedAttendance],
 	);
 
 	const renderSlotCells = useCallback(
@@ -226,19 +251,26 @@ export default function Projections() {
 					);
 				}
 
-				const isMissed = missedClasses.has(classItem.start);
+				const mark = classMarks.get(classItem.start)?.mark;
 
 				return (
 					<td
 						key={classItem.start}
 						className={`p-0 border-b border-r border-gray-100 dark:border-gray-700 align-middle transition-colors ${
-							isMissed
+							mark === "absent"
 								? "bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200 font-semibold"
-								: "bg-transparent hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-100"
+								: mark === "present"
+									? "bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200 font-semibold"
+									: "bg-transparent hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-100"
 						}`}
 					>
 						<button
 							type="button"
+							aria-label={
+								mark
+									? `${classItem.courseName} - projected ${mark}`
+									: classItem.courseName
+							}
 							onClick={() =>
 								handleClassToggle(classItem.start, classItem.courseCode)
 							}
@@ -252,7 +284,7 @@ export default function Projections() {
 				);
 			});
 		},
-		[handleClassToggle, missedClasses],
+		[handleClassToggle, classMarks],
 	);
 
 	const dayEntries = Array.from(groupedSchedule.entries());
@@ -270,7 +302,8 @@ export default function Projections() {
 			</div>
 			<div className="flex items-center justify-between gap-2 mb-4">
 				<p className="style-text text-xs text-gray-600 dark:text-gray-300">
-					Click on any class block to mark it as planned to miss:
+					Click a class block once to plan a miss (red), again to plan attending
+					(green), and once more to clear:
 				</p>
 				<span className="md:hidden text-[10px] font-medium text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full whitespace-nowrap select-none">
 					Scroll &rarr;
