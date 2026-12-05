@@ -1,5 +1,131 @@
-import { Moon, Sun } from "lucide-react";
+import { ExternalLink, Moon, Sun, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import type { Theme } from "../utils/theme";
+
+interface Contributor {
+	id: number;
+	login: string;
+	avatar_url: string;
+	html_url: string;
+	contributions?: number;
+}
+
+const REPO_CONTRIBUTORS_API =
+	"https://api.github.com/repos/AmanDevelops/attendance-kiet/contributors?per_page=100";
+const REPO_CONTRIBUTORS_PAGE =
+	"https://github.com/AmanDevelops/attendance-kiet/graphs/contributors";
+const VISIBLE_CONTRIBUTORS_COUNT = 4;
+const CONTRIBUTORS_CACHE_KEY = "kiet_attendance_contributors_v1";
+const CONTRIBUTORS_CACHE_TTL_MS = 60 * 60 * 1000;
+
+const FALLBACK_CONTRIBUTORS: Contributor[] = [
+	{
+		id: 1,
+		login: "AmanDevelops",
+		avatar_url: "https://avatars.githubusercontent.com/AmanDevelops?s=64",
+		html_url: "https://github.com/AmanDevelops",
+	},
+	{
+		id: 2,
+		login: "rishav76dev",
+		avatar_url: "https://avatars.githubusercontent.com/rishav76dev?s=64",
+		html_url: "https://github.com/rishav76dev",
+	},
+	{
+		id: 3,
+		login: "honoursbhaduria",
+		avatar_url: "https://avatars.githubusercontent.com/honoursbhaduria?s=64",
+		html_url: "https://github.com/honoursbhaduria",
+	},
+	{
+		id: 4,
+		login: "dev-himanshu-x",
+		avatar_url: "https://avatars.githubusercontent.com/dev-himanshu-x?s=64",
+		html_url: "https://github.com/dev-himanshu-x",
+	},
+	{
+		id: 5,
+		login: "rajveer-makkar",
+		avatar_url: "https://avatars.githubusercontent.com/rajveer-makkar?s=64",
+		html_url: "https://github.com/rajveer-makkar",
+	},
+	{
+		id: 6,
+		login: "savenXD",
+		avatar_url: "https://avatars.githubusercontent.com/savenXD?s=64",
+		html_url: "https://github.com/savenXD",
+	},
+	{
+		id: 7,
+		login: "RudreshRajvansh",
+		avatar_url: "https://avatars.githubusercontent.com/RudreshRajvansh?s=64",
+		html_url: "https://github.com/RudreshRajvansh",
+	},
+	{
+		id: 8,
+		login: "webdevgeeks",
+		avatar_url: "https://avatars.githubusercontent.com/webdevgeeks?s=64",
+		html_url: "https://github.com/webdevgeeks",
+	},
+	{
+		id: 9,
+		login: "anshux1098",
+		avatar_url: "https://avatars.githubusercontent.com/anshux1098?s=64",
+		html_url: "https://github.com/anshux1098",
+	},
+	{
+		id: 10,
+		login: "Priti2008",
+		avatar_url: "https://avatars.githubusercontent.com/Priti2008?s=64",
+		html_url: "https://github.com/Priti2008",
+	},
+	{
+		id: 11,
+		login: "adisingh396",
+		avatar_url: "https://avatars.githubusercontent.com/adisingh396?s=64",
+		html_url: "https://github.com/adisingh396",
+	},
+	{
+		id: 12,
+		login: "tejash111",
+		avatar_url: "https://avatars.githubusercontent.com/tejash111?s=64",
+		html_url: "https://github.com/tejash111",
+	},
+	{
+		id: 13,
+		login: "harry2319",
+		avatar_url: "https://avatars.githubusercontent.com/harry2319?s=64",
+		html_url: "https://github.com/harry2319",
+	},
+	{
+		id: 14,
+		login: "K2976",
+		avatar_url: "https://avatars.githubusercontent.com/K2976?s=64",
+		html_url: "https://github.com/K2976",
+	},
+];
+
+function readCachedContributors(): Contributor[] | null {
+	try {
+		const raw = localStorage.getItem(CONTRIBUTORS_CACHE_KEY);
+		if (!raw) return null;
+		const parsed = JSON.parse(raw) as {
+			timestamp?: number;
+			data?: Contributor[];
+		};
+		if (
+			typeof parsed.timestamp === "number" &&
+			Date.now() - parsed.timestamp < CONTRIBUTORS_CACHE_TTL_MS &&
+			Array.isArray(parsed.data) &&
+			parsed.data.length > 0
+		) {
+			return parsed.data;
+		}
+	} catch {
+		// Ignore malformed cache entries
+	}
+	return null;
+}
 
 interface FooterProps {
 	theme: Theme;
@@ -7,6 +133,81 @@ interface FooterProps {
 }
 
 function Footer({ theme, onToggleTheme }: FooterProps) {
+	const [contributors, setContributors] = useState<Contributor[]>(
+		FALLBACK_CONTRIBUTORS,
+	);
+	const [isContributorsModalOpen, setIsContributorsModalOpen] = useState(false);
+	const [isUsingFallback, setIsUsingFallback] = useState(false);
+
+	useEffect(() => {
+		const cached = readCachedContributors();
+		if (cached) {
+			setContributors(cached);
+			setIsUsingFallback(false);
+			return;
+		}
+
+		const controller = new AbortController();
+
+		async function fetchContributors() {
+			try {
+				const response = await fetch(REPO_CONTRIBUTORS_API, {
+					signal: controller.signal,
+				});
+				if (!response.ok) {
+					throw new Error(`Failed to fetch contributors: ${response.status}`);
+				}
+				const data: unknown = await response.json();
+				if (Array.isArray(data) && data.length > 0) {
+					const validContributors = data.filter(
+						(item): item is Contributor =>
+							typeof item === "object" &&
+							item !== null &&
+							typeof (item as Contributor).id === "number" &&
+							typeof (item as Contributor).login === "string" &&
+							typeof (item as Contributor).avatar_url === "string" &&
+							typeof (item as Contributor).html_url === "string",
+					);
+					if (validContributors.length > 0) {
+						setContributors(validContributors);
+						setIsUsingFallback(false);
+						try {
+							localStorage.setItem(
+								CONTRIBUTORS_CACHE_KEY,
+								JSON.stringify({
+									timestamp: Date.now(),
+									data: validContributors,
+								}),
+							);
+						} catch {
+							// Ignore storage quota errors
+						}
+					}
+				}
+			} catch (error) {
+				if ((error as Error).name !== "AbortError") {
+					setIsUsingFallback(true);
+				}
+			}
+		}
+
+		fetchContributors();
+		return () => controller.abort();
+	}, []);
+
+	useEffect(() => {
+		if (!isContributorsModalOpen) return;
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") {
+				setIsContributorsModalOpen(false);
+			}
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [isContributorsModalOpen]);
+
+	const visibleContributors = contributors.slice(0, VISIBLE_CONTRIBUTORS_COUNT);
+
 	return (
 		<footer className="bg-white dark:bg-gray-800 shadow-md mt-auto style-border">
 			<div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
@@ -27,56 +228,32 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 							Contributors:
 						</span>
 						<div className="flex -space-x-2">
-							<a
-								href="http://github.com/AmanDevelops"
-								target="_blank"
-								rel="noopener noreferrer"
+							{visibleContributors.map((contributor) => (
+								<a
+									key={contributor.id}
+									href={contributor.html_url}
+									target="_blank"
+									rel="noopener noreferrer"
+									title={contributor.login}
+								>
+									<img
+										className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform"
+										src={contributor.avatar_url}
+										alt={contributor.login}
+									/>
+								</a>
+							))}
+							<button
+								type="button"
+								onClick={() => setIsContributorsModalOpen(true)}
+								aria-label="Show all contributors"
+								title="View all contributors"
+								className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 ring-2 ring-white dark:bg-gray-700 dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform cursor-pointer"
 							>
-								<img
-									className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform"
-									src="https://avatars.githubusercontent.com/AmanDevelops?s=36"
-									alt="Contributor 1"
-								/>
-							</a>
-							<a
-								href="http://github.com/rishav76dev"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								<img
-									className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform"
-									src="https://avatars.githubusercontent.com/rishav76dev?s=16"
-									alt="Contributor 3"
-								/>
-							</a>
-
-							<a
-								href="http://github.com/honoursbhaduria"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								<img
-									className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform"
-									src="https://avatars.githubusercontent.com/honoursbhaduria?s=48"
-									alt="Contributor 1"
-								/>
-							</a>
-							<a
-								href="http://github.com/dev-himanshu-x"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								<img
-									className="inline-block h-8 w-8 rounded-full ring-2 ring-white dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform"
-									src="https://avatars.githubusercontent.com/dev-himanshu-x?s=48"
-									alt="Contributor 1"
-								/>
-							</a>
-							<div className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 ring-2 ring-white dark:bg-gray-700 dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform">
 								<span className="text-xs font-medium text-gray-500 dark:text-gray-300 style-text">
-									+1
+									+
 								</span>
-							</div>
+							</button>
 						</div>
 					</div>
 
@@ -103,6 +280,87 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 					<a href="https://github.com/AmanDevelops">AmanDevelops</a>
 				</div>
 			</div>
+
+			{isContributorsModalOpen && (
+				<div className="fixed inset-0 flex items-center justify-center z-50 px-4">
+					<button
+						type="button"
+						aria-label="Close contributors list"
+						onClick={() => setIsContributorsModalOpen(false)}
+						className="fixed inset-0 bg-transparent dark:bg-black/60 backdrop-blur-[3px] cursor-default"
+					/>
+					<div
+						role="dialog"
+						aria-modal="true"
+						aria-labelledby="contributors-modal-title"
+						className="relative z-10 bg-white dark:bg-gray-800 p-5 rounded-lg shadow-lg max-w-lg w-full style-border max-h-[80vh] flex flex-col"
+					>
+						<div className="flex justify-between items-center mb-4">
+							<h2
+								id="contributors-modal-title"
+								className="text-lg font-extrabold text-gray-900 dark:text-gray-100 style-text"
+							>
+								Contributors ({contributors.length})
+							</h2>
+							<button
+								type="button"
+								className="text-red-500 text-xl font-bold cursor-pointer p-1 hover:opacity-80"
+								onClick={() => setIsContributorsModalOpen(false)}
+								aria-label="Close contributors list"
+							>
+								<X className="h-5 w-5" />
+							</button>
+						</div>
+
+						<div className="overflow-y-auto space-y-2 pr-1">
+							{contributors.map((contributor) => (
+								<a
+									key={contributor.id}
+									href={contributor.html_url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="flex items-center justify-between p-2.5 rounded style-border bg-white dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+								>
+									<div className="flex items-center gap-3 min-w-0">
+										<img
+											src={contributor.avatar_url}
+											alt={contributor.login}
+											className="h-10 w-10 rounded-full style-border shrink-0"
+										/>
+										<div className="min-w-0">
+											<p className="font-bold text-sm text-gray-900 dark:text-gray-100 truncate">
+												@{contributor.login}
+											</p>
+											{typeof contributor.contributions === "number" && (
+												<p className="text-xs text-gray-500 dark:text-gray-400">
+													{contributor.contributions}{" "}
+													{contributor.contributions === 1
+														? "contribution"
+														: "contributions"}
+												</p>
+											)}
+										</div>
+									</div>
+									<ExternalLink className="h-4 w-4 text-gray-500 dark:text-gray-400 shrink-0" />
+								</a>
+							))}
+						</div>
+
+						{isUsingFallback && (
+							<div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-center">
+								<a
+									href={REPO_CONTRIBUTORS_PAGE}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="text-xs font-bold text-gray-600 hover:text-black dark:text-gray-300 dark:hover:text-white underline"
+								>
+									View full contributor graph on GitHub
+								</a>
+							</div>
+						)}
+					</div>
+				</div>
+			)}
 		</footer>
 	);
 }
