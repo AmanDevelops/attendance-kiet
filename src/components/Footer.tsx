@@ -1,4 +1,4 @@
-import { ExternalLink, Moon, Sun, X } from "lucide-react";
+import { Moon, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Theme } from "../utils/theme";
 
@@ -293,7 +293,7 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 						role="dialog"
 						aria-modal="true"
 						aria-labelledby="contributors-modal-title"
-						className="relative z-10 bg-white dark:bg-gray-800 p-5 rounded-lg shadow-lg max-w-lg w-full style-border max-h-[80vh] flex flex-col"
+						className="relative z-10 bg-white dark:bg-gray-800 p-5 rounded-lg shadow-lg max-w-3xl w-full style-border"
 					>
 						<div className="flex justify-between items-center mb-4">
 							<h2
@@ -312,36 +312,31 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 							</button>
 						</div>
 
-						<div className="overflow-y-auto space-y-2 pr-1">
+						<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
 							{contributors.map((contributor) => (
 								<a
 									key={contributor.id}
 									href={contributor.html_url}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="flex items-center justify-between p-2.5 rounded style-border bg-white dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+									className="flex flex-col items-center text-center p-3 rounded style-border bg-white dark:bg-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700 hover:-translate-y-0.5 transition-all"
 								>
-									<div className="flex items-center gap-3 min-w-0">
-										<img
-											src={contributor.avatar_url}
-											alt={contributor.login}
-											className="h-10 w-10 rounded-full style-border shrink-0"
-										/>
-										<div className="min-w-0">
-											<p className="font-bold text-sm text-gray-900 dark:text-gray-100 truncate">
-												@{contributor.login}
-											</p>
-											{typeof contributor.contributions === "number" && (
-												<p className="text-xs text-gray-500 dark:text-gray-400">
-													{contributor.contributions}{" "}
-													{contributor.contributions === 1
-														? "contribution"
-														: "contributions"}
-												</p>
-											)}
-										</div>
-									</div>
-									<ExternalLink className="h-4 w-4 text-gray-500 dark:text-gray-400 shrink-0" />
+									<img
+										src={contributor.avatar_url}
+										alt={contributor.login}
+										className="h-12 w-12 rounded-full style-border mb-2"
+									/>
+									<p className="font-bold text-xs sm:text-sm text-gray-900 dark:text-gray-100 truncate w-full">
+										@{contributor.login}
+									</p>
+									{typeof contributor.contributions === "number" && (
+										<p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+											{contributor.contributions}{" "}
+											{contributor.contributions === 1
+												? "contribution"
+												: "contributions"}
+										</p>
+									)}
 								</a>
 							))}
 						</div>
