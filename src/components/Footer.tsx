@@ -1,4 +1,4 @@
-import { Moon, Sun, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Moon, Sun, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Theme } from "../utils/theme";
 
@@ -15,6 +15,7 @@ const REPO_CONTRIBUTORS_API =
 const REPO_CONTRIBUTORS_PAGE =
 	"https://github.com/AmanDevelops/attendance-kiet/graphs/contributors";
 const VISIBLE_CONTRIBUTORS_COUNT = 4;
+const CONTRIBUTORS_PER_PAGE = 24;
 const CONTRIBUTORS_CACHE_KEY = "kiet_attendance_contributors_v1";
 const CONTRIBUTORS_CACHE_TTL_MS = 60 * 60 * 1000;
 
@@ -137,6 +138,7 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 		FALLBACK_CONTRIBUTORS,
 	);
 	const [isContributorsModalOpen, setIsContributorsModalOpen] = useState(false);
+	const [currentPage, setCurrentPage] = useState(0);
 	const [isUsingFallback, setIsUsingFallback] = useState(false);
 
 	useEffect(() => {
@@ -207,6 +209,11 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 	}, [isContributorsModalOpen]);
 
 	const visibleContributors = contributors.slice(0, VISIBLE_CONTRIBUTORS_COUNT);
+	const totalPages = Math.ceil(contributors.length / CONTRIBUTORS_PER_PAGE);
+	const paginatedContributors = contributors.slice(
+		currentPage * CONTRIBUTORS_PER_PAGE,
+		(currentPage + 1) * CONTRIBUTORS_PER_PAGE,
+	);
 
 	return (
 		<footer className="bg-white dark:bg-gray-800 shadow-md mt-auto style-border">
@@ -245,7 +252,10 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 							))}
 							<button
 								type="button"
-								onClick={() => setIsContributorsModalOpen(true)}
+								onClick={() => {
+									setCurrentPage(0);
+									setIsContributorsModalOpen(true);
+								}}
 								aria-label="Show all contributors"
 								title="View all contributors"
 								className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 ring-2 ring-white dark:bg-gray-700 dark:ring-gray-800 style-border transform hover:-translate-y-1 transition-transform cursor-pointer"
@@ -313,7 +323,7 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 						</div>
 
 						<div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-							{contributors.map((contributor) => (
+							{paginatedContributors.map((contributor) => (
 								<a
 									key={contributor.id}
 									href={contributor.html_url}
@@ -340,6 +350,36 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 								</a>
 							))}
 						</div>
+
+						{totalPages > 1 && (
+							<div className="mt-4 flex items-center justify-between">
+								<button
+									type="button"
+									onClick={() =>
+										setCurrentPage((page) => Math.max(0, page - 1))
+									}
+									disabled={currentPage === 0}
+									aria-label="Previous contributors page"
+									className="style-border inline-flex items-center justify-center p-2 bg-white text-black hover:bg-gray-100 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+								>
+									<ChevronLeft className="h-4 w-4" />
+								</button>
+								<span className="text-xs font-bold text-gray-600 dark:text-gray-300 style-text">
+									Page {currentPage + 1} of {totalPages}
+								</span>
+								<button
+									type="button"
+									onClick={() =>
+										setCurrentPage((page) => Math.min(totalPages - 1, page + 1))
+									}
+									disabled={currentPage >= totalPages - 1}
+									aria-label="Next contributors page"
+									className="style-border inline-flex items-center justify-center p-2 bg-white text-black hover:bg-gray-100 dark:bg-gray-900 dark:text-white dark:hover:bg-gray-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+								>
+									<ChevronRight className="h-4 w-4" />
+								</button>
+							</div>
+						)}
 
 						{isUsingFallback && (
 							<div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700 text-center">
