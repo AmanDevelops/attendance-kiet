@@ -250,7 +250,7 @@ function DaywiseReport({ token, payload }: DaywiseReportProps) {
 												</span>
 											)}
 											{lecture.attendance === "ADJUSTED" && (
-												<span className="text-green-800 dark:text-green-200">
+												<span className="text-amber-600 dark:text-amber-400">
 													{lecture.attendance}
 												</span>
 											)}
