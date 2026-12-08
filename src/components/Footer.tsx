@@ -10,6 +10,7 @@ interface Contributor {
 	contributions?: number;
 }
 
+const STATIC_CONTRIBUTORS_URL = "/contributors.json";
 const REPO_CONTRIBUTORS_API =
 	"https://api.github.com/repos/AmanDevelops/attendance-kiet/contributors?per_page=100";
 const REPO_CONTRIBUTORS_PAGE =
@@ -153,9 +154,14 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 
 		async function fetchContributors() {
 			try {
-				const response = await fetch(REPO_CONTRIBUTORS_API, {
+				let response = await fetch(STATIC_CONTRIBUTORS_URL, {
 					signal: controller.signal,
 				});
+				if (!response.ok) {
+					response = await fetch(REPO_CONTRIBUTORS_API, {
+						signal: controller.signal,
+					});
+				}
 				if (!response.ok) {
 					throw new Error(`Failed to fetch contributors: ${response.status}`);
 				}

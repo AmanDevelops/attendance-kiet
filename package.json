@@ -8,6 +8,7 @@
 	},
 	"scripts": {
 		"dev": "vite",
+		"prebuild": "node scripts/fetch-contributors.mjs",
 		"build": "tsc -b && vite build",
 		"lint": "npx @biomejs/biome check --write .",
 		"preview": "vite preview",
