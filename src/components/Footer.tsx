@@ -10,7 +10,6 @@ interface Contributor {
 	contributions?: number;
 }
 
-const STATIC_CONTRIBUTORS_URL = "/contributors.json";
 const REPO_CONTRIBUTORS_API =
 	"https://api.github.com/repos/AmanDevelops/attendance-kiet/contributors?per_page=100";
 const REPO_CONTRIBUTORS_PAGE =
@@ -107,7 +106,10 @@ const FALLBACK_CONTRIBUTORS: Contributor[] = [
 	},
 ];
 
-function readCachedContributors(): Contributor[] | null {
+function readCachedContributors(): {
+	data: Contributor[];
+	isFresh: boolean;
+} | null {
 	try {
 		const raw = localStorage.getItem(CONTRIBUTORS_CACHE_KEY);
 		if (!raw) return null;
@@ -117,11 +119,13 @@ function readCachedContributors(): Contributor[] | null {
 		};
 		if (
 			typeof parsed.timestamp === "number" &&
-			Date.now() - parsed.timestamp < CONTRIBUTORS_CACHE_TTL_MS &&
 			Array.isArray(parsed.data) &&
 			parsed.data.length > 0
 		) {
-			return parsed.data;
+			return {
+				data: parsed.data,
+				isFresh: Date.now() - parsed.timestamp < CONTRIBUTORS_CACHE_TTL_MS,
+			};
 		}
 	} catch {
 		// Ignore malformed cache entries
@@ -136,32 +140,29 @@ interface FooterProps {
 
 function Footer({ theme, onToggleTheme }: FooterProps) {
 	const [contributors, setContributors] = useState<Contributor[]>(
-		FALLBACK_CONTRIBUTORS,
+		() => readCachedContributors()?.data ?? FALLBACK_CONTRIBUTORS,
 	);
 	const [isContributorsModalOpen, setIsContributorsModalOpen] = useState(false);
 	const [currentPage, setCurrentPage] = useState(0);
 	const [isUsingFallback, setIsUsingFallback] = useState(false);
 
 	useEffect(() => {
+		if (!isContributorsModalOpen) return;
+
 		const cached = readCachedContributors();
 		if (cached) {
-			setContributors(cached);
+			setContributors(cached.data);
 			setIsUsingFallback(false);
-			return;
+			if (cached.isFresh) return;
 		}
 
 		const controller = new AbortController();
 
 		async function fetchContributors() {
 			try {
-				let response = await fetch(STATIC_CONTRIBUTORS_URL, {
+				const response = await fetch(REPO_CONTRIBUTORS_API, {
 					signal: controller.signal,
 				});
-				if (!response.ok) {
-					response = await fetch(REPO_CONTRIBUTORS_API, {
-						signal: controller.signal,
-					});
-				}
 				if (!response.ok) {
 					throw new Error(`Failed to fetch contributors: ${response.status}`);
 				}
@@ -193,7 +194,7 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 					}
 				}
 			} catch (error) {
-				if ((error as Error).name !== "AbortError") {
+				if ((error as Error).name !== "AbortError" && !cached) {
 					setIsUsingFallback(true);
 				}
 			}
@@ -201,7 +202,7 @@ function Footer({ theme, onToggleTheme }: FooterProps) {
 
 		fetchContributors();
 		return () => controller.abort();
-	}, []);
+	}, [isContributorsModalOpen]);
 
 	useEffect(() => {
 		if (!isContributorsModalOpen) return;
