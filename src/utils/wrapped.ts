@@ -42,7 +42,7 @@ export interface WrappedPersona {
 	title:
 		| "Caveman"
 		| "Attendance Trooper"
-		| "Bombardiro Bunkodilo"
+		| "Semester Survivor"
 		| "Exam Refugee";
 	subtitle: string;
 }
@@ -162,7 +162,7 @@ export function getWrappedPersona(
 		};
 	if (percent >= 75)
 		return {
-			title: "Bombardiro Bunkodilo",
+			title: "Semester Survivor",
 			subtitle: "ek bunk aur. phir calculator nikaal.",
 		};
 	if (percent >= 60)

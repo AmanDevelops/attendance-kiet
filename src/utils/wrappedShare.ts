@@ -100,7 +100,7 @@ export function shareUrl(id: string): string {
 
 const CACHE_ROOT = "wrapped-report:";
 // Bump when the report shape or persona names change, so stale copies refetch.
-const CACHE_PREFIX = `${CACHE_ROOT}v2:`;
+const CACHE_PREFIX = `${CACHE_ROOT}v3:`;
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 
 interface CachedWrapped {

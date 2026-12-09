@@ -53,7 +53,7 @@ export const WRAPPED_LINES = {
 		"Sharma ji ka beta spotted. 🤓",
 		"mummy ka favourite bachcha confirmed. 🏆",
 	],
-	"Bombardiro Bunkodilo": [
+	"Semester Survivor": [
 		"75% dekhte hi: moye moye. 🎻",
 		"abhi hum zinda hain. 🫡",
 		"bhagwan bharose chal rahi hai life. 🙏",
@@ -83,10 +83,6 @@ export const PERSONA_NAMES = {
 		"Lecture Lal",
 		"Academically Imprisoned",
 	],
-	"Bombardiro Bunkodilo": [
-		"Bombardiro Bunkodilo",
-		"Semester Survivor",
-		"Proxyless Predator",
-	],
+	"Semester Survivor": ["Semester Survivor", "Proxyless Predator"],
 	"Exam Refugee": ["Exam Refugee", "Campus Liability", "Campus Parasite"],
 } as const;
