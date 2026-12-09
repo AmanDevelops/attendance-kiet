@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { personaRoast, pickLine } from "../src/utils/wrappedCopy.ts";
 import {
+	personaName,
+	personaRoast,
+	pickLine,
+} from "../src/utils/wrappedCopy.ts";
+import {
+	PERSONA_NAMES,
 	WRAPPED_LINES,
 	type WrappedLineKey,
 } from "../src/utils/wrappedLines.ts";
@@ -32,4 +37,27 @@ test("persona roast is empty without a persona", () => {
 			personaRoast("Exam Refugee", "x"),
 		),
 	);
+});
+
+test("persona names keep the tier's own name and pick a stable display name", () => {
+	for (const [title, names] of Object.entries(PERSONA_NAMES) as [
+		keyof typeof PERSONA_NAMES,
+		readonly string[],
+	][]) {
+		assert.equal(names[0], title);
+		const shown = personaName(title, "Asha");
+		assert.ok(names.includes(shown));
+		assert.equal(shown, personaName(title, "Asha"));
+	}
+	assert.equal(personaName(undefined, "Asha"), "");
+	const shownForMany = new Set(
+		Array.from({ length: 40 }, (_, i) => personaName("Caveman", `S${i}`)),
+	);
+	assert.ok(shownForMany.size > 1);
+});
+
+test("titles from older builds don't crash the story", () => {
+	const old = "75% Edgelord" as Parameters<typeof personaName>[0];
+	assert.equal(personaName(old, "Asha"), "75% Edgelord");
+	assert.equal(personaRoast(old, "Asha"), "");
 });

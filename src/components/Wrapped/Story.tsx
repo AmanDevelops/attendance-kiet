@@ -18,7 +18,7 @@ import {
 	useState,
 } from "react";
 import type { WrappedReport } from "../../utils/wrapped";
-import { personaRoast, pickLine } from "../../utils/wrappedCopy";
+import { personaName, personaRoast, pickLine } from "../../utils/wrappedCopy";
 import { getWrappedSoundtrack } from "../../utils/wrappedSoundtracks";
 import Credits from "./Credits";
 import Music from "./Music";
@@ -211,6 +211,7 @@ export default function WrappedStory({
 	const screen = screens[slide] ?? screens[0];
 	const last = slide === screens.length - 1;
 	const firstName = name.split(" ")[0];
+	const personaLabel = personaName(report?.persona?.title, firstName);
 	const nextColor = ready ? screen.color : "ink";
 	const [palette, setPalette] = useState({
 		current: nextColor,
@@ -318,7 +319,7 @@ export default function WrappedStory({
 				await copyRecapImage({
 					name: firstName,
 					year,
-					persona: report.persona?.title ?? "Wrapped",
+					persona: personaLabel || "Wrapped",
 					percent: report.percent,
 					bunks: report.bunks,
 					adjusted: report.adjusted,
@@ -423,10 +424,10 @@ export default function WrappedStory({
 						</div>
 						<p className="wr-description">
 							{report.percent >= 90
-								? pickLine("attendanceHigh", name)
+								? pickLine("attendanceHigh", firstName)
 								: report.percent >= 75
-									? pickLine("attendanceMid", name)
-									: pickLine("attendanceLow", name)}
+									? pickLine("attendanceMid", firstName)
+									: pickLine("attendanceLow", firstName)}
 						</p>
 						<Blocks filled={report.present} total={report.total} />
 						<div className="wr-breakdown">
@@ -462,7 +463,7 @@ export default function WrappedStory({
 						<p className="wr-description">
 							{report.adjusted
 								? `medical certificate ne semester solo carry kar diya bhai. 💀`
-								: pickLine("adjustedNone", name)}
+								: pickLine("adjustedNone", firstName)}
 						</p>
 						<span className="wr-chip" data-tone="adjusted">
 							{report.adjustedDays} days with adjustments
@@ -481,8 +482,8 @@ export default function WrappedStory({
 						</div>
 						<p className="wr-description">
 							{report.bunks
-								? pickLine("bunks", name)
-								: pickLine("bunksNone", name)}
+								? pickLine("bunks", firstName)
+								: pickLine("bunksNone", firstName)}
 						</p>
 						<div className="wr-breakdown">
 							<div data-tone="absent">
@@ -512,8 +513,8 @@ export default function WrappedStory({
 						</div>
 						<p className="wr-description">
 							{report.bunkedDays
-								? pickLine("days", name)
-								: pickLine("daysNone", name)}
+								? pickLine("days", firstName)
+								: pickLine("daysNone", firstName)}
 						</p>
 						<div className="wr-breakdown">
 							<div data-tone="absent">
@@ -641,8 +642,8 @@ export default function WrappedStory({
 							alt="A sleep-deprived character in bed staring at an 11 AM alarm clock"
 							caption={
 								report.sleepyOwl
-									? pickLine("owlSleepy", name)
-									: pickLine("owlAwake", name)
+									? pickLine("owlSleepy", firstName)
+									: pickLine("owlAwake", firstName)
 							}
 						/>
 						<p className="wr-description">
@@ -655,7 +656,7 @@ export default function WrappedStory({
 			case "persona":
 				return (
 					<>
-						<h2 className="wr-persona-name">{persona?.title}</h2>
+						<h2 className="wr-persona-name">{personaLabel}</h2>
 						{persona?.title === "Caveman" ? (
 							<Meme
 								file="caveman"
@@ -668,7 +669,7 @@ export default function WrappedStory({
 								alt="A uniformed trooper"
 								caption="HOD’s strongest soldier reporting for unpaid duty. 🫡"
 							/>
-						) : persona?.title === "75% Edgelord" ? (
+						) : persona?.title === "Bombardiro Bunkodilo" ? (
 							<Meme
 								file="borderline-head"
 								alt="A soldier with a thousand-yard stare"
@@ -682,7 +683,7 @@ export default function WrappedStory({
 							</div>
 						)}
 						<p className="wr-description">
-							{personaRoast(persona?.title, name)}
+							{personaRoast(persona?.title, firstName)}
 						</p>
 						<span
 							className="wr-chip"
@@ -704,7 +705,7 @@ export default function WrappedStory({
 						<p className="wr-description">
 							{report.atRiskCourses.length} subject
 							{report.atRiskCourses.length === 1 ? "" : "s"} below 75% —{" "}
-							{pickLine("spectator", name)}
+							{pickLine("spectator", firstName)}
 						</p>
 						<div className="wr-risk-list">
 							{report.atRiskCourses.map((c) => (
@@ -726,7 +727,7 @@ export default function WrappedStory({
 						</h2>
 						<div className="wr-summary">
 							<div className="wr-tile" data-color="lime" data-wide="true">
-								<strong className="wr-summary-name">{persona?.title}</strong>
+								<strong className="wr-summary-name">{personaLabel}</strong>
 							</div>
 							<div className="wr-tile">
 								<span className="wr-tile-label">Attendance</span>

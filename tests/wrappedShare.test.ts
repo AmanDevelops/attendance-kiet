@@ -85,3 +85,25 @@ test("report cache is per student, expires after 12 hours and keeps one entry", 
 	);
 	assert.equal(store.size, 1);
 });
+
+test("cache entries from older versions are ignored and cleaned up", () => {
+	const store = new Map<string, string>([
+		[
+			"wrapped-report:v1:A1:2026",
+			JSON.stringify({ savedAt: 1, report, failed: 0 }),
+		],
+	]);
+	globalThis.localStorage = {
+		getItem: (k: string) => store.get(k) ?? null,
+		setItem: (k: string, v: string) => void store.set(k, v),
+		removeItem: (k: string) => void store.delete(k),
+		clear: () => store.clear(),
+		key: (i: number) => [...store.keys()][i] ?? null,
+		get length() {
+			return store.size;
+		},
+	} as Storage;
+	assert.equal(readCachedWrapped("A1", 2026, 2), null);
+	writeCachedWrapped("A1", 2026, report, 0, 2);
+	assert.deepEqual([...store.keys()], ["wrapped-report:v2:A1:2026"]);
+});

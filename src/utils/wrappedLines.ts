@@ -53,7 +53,7 @@ export const WRAPPED_LINES = {
 		"Sharma ji ka beta spotted. 🤓",
 		"mummy ka favourite bachcha confirmed. 🏆",
 	],
-	"75% Edgelord": [
+	"Bombardiro Bunkodilo": [
 		"75% dekhte hi: moye moye. 🎻",
 		"abhi hum zinda hain. 🫡",
 		"bhagwan bharose chal rahi hai life. 🙏",
@@ -66,3 +66,27 @@ export const WRAPPED_LINES = {
 } as const satisfies Record<string, readonly string[]>;
 
 export type WrappedLineKey = keyof typeof WRAPPED_LINES;
+
+/** Display names per persona tier. The first entry is the tier's own name. */
+export const PERSONA_NAMES = {
+	Caveman: [
+		"Caveman",
+		"Chronically Enrolled",
+		"Lecture Leech",
+		"Career Student",
+		"Hazri Kumar",
+	],
+	"Attendance Trooper": [
+		"Attendance Trooper",
+		"Unpaid Faculty Intern",
+		"Roll Call Rat",
+		"Lecture Lal",
+		"Academically Imprisoned",
+	],
+	"Bombardiro Bunkodilo": [
+		"Bombardiro Bunkodilo",
+		"Semester Survivor",
+		"Proxyless Predator",
+	],
+	"Exam Refugee": ["Exam Refugee", "Campus Liability", "Campus Parasite"],
+} as const;

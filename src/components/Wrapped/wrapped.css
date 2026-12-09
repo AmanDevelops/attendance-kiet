@@ -57,6 +57,7 @@
 }
 .wr-phone {
 	position: relative;
+	container-type: inline-size;
 	width: min(100%, 390px);
 	height: min(820px, calc(100dvh - 40px));
 	min-height: 520px;
@@ -181,6 +182,7 @@
 	font-family: "Wrapped Archivo", system-ui, sans-serif;
 	font-weight: 900;
 	letter-spacing: -0.055em;
+	word-spacing: 0.12em;
 }
 .wr-title {
 	font-size: clamp(29px, 5vh, 40px);
@@ -470,7 +472,8 @@
 	font-family: ui-monospace, monospace;
 }
 .wr-persona-name {
-	font-size: clamp(43px, 7.4vh, 59px);
+	/* Scales with the card so long names like "Academically" never clip. */
+	font-size: min(clamp(43px, 7.4vh, 59px), 12.5cqi);
 	line-height: 0.96;
 	text-wrap: balance;
 }
