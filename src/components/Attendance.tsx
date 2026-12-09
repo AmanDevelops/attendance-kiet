@@ -94,10 +94,7 @@ function Attendance() {
 		<div className="relative isolate flex grow flex-col">
 			<div className="container mx-auto grow px-4 pt-8 pb-32">
 				<Wrapped />
-				<div
-					data-snow-surface="collect"
-					className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-8 style-border style-fade-in"
-				>
+				<div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 mb-8 style-border style-fade-in">
 					<div className="flex flex-col  gap-4">
 						<Profile
 							setShowProjection={setShowProjection}

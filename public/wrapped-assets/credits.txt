@@ -22,7 +22,7 @@ Only used on the qualifying sleepy-badge slide.
 Images: supplied by the project owner, except Borderline Head: Tom Lea, "That 2,000 Yard Stare" (1944), public domain, via Wikimedia Commons.
 Font: Archivo, SIL Open Font License; see Archivo-OFL.txt.
 
-Contributor avatars: GitHub profile images, displayed for contributor credit.
+Contributor avatars: loaded from GitHub (avatars.githubusercontent.com), same as the site footer.
 https://github.com/honoursbhaduria
 https://github.com/AmanDevelops
 https://github.com/tejash111

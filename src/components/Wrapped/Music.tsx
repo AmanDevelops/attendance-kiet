@@ -97,7 +97,7 @@ export default function Music({ track }: { track: WrappedSoundtrack | null }) {
 			>
 				<track
 					kind="captions"
-					src={track?.captions ?? "/wrapped-assets/instrumental.vtt"}
+					src="/wrapped-assets/music.vtt"
 					srcLang="en"
 					label="Soundtrack"
 				/>

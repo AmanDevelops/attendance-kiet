@@ -2,10 +2,12 @@ import {
 	ArrowLeft,
 	ArrowRight,
 	Check,
-	Copy,
+	ImageDown,
 	Pause,
 	Play,
 	RotateCcw,
+	Share2,
+	Sparkles,
 	X,
 } from "lucide-react";
 import {
@@ -20,6 +22,7 @@ import { personaRoast, pickLine } from "../../utils/wrappedCopy";
 import { getWrappedSoundtrack } from "../../utils/wrappedSoundtracks";
 import Credits from "./Credits";
 import Music from "./Music";
+import { copyRecapImage } from "./recapImage";
 
 interface Props {
 	report: WrappedReport | null;
@@ -31,7 +34,16 @@ interface Props {
 	name: string;
 	onClose: () => void;
 	onRetry: () => void;
+	/** Own Wrapped: publishes it and resolves to the share link. */
+	onShare?: () => Promise<string>;
+	/** A friend's shared Wrapped: leads the viewer to make their own. */
+	onMakeYourOwn?: () => void;
 }
+
+type ShareState =
+	| { status: "idle" | "sharing" }
+	| { status: "shared"; url: string; copied: boolean }
+	| { status: "error"; message: string };
 
 function Count({
 	value,
@@ -168,12 +180,16 @@ export default function WrappedStory({
 	name,
 	onClose,
 	onRetry,
+	onShare,
+	onMakeYourOwn,
 }: Props) {
 	const [slide, setSlide] = useState(0);
 	const [direction, setDirection] = useState("forward");
 	const [autoplay, setAutoplay] = useState(false);
-	const [copied, setCopied] = useState(false);
-	const [copyError, setCopyError] = useState("");
+	const [imageState, setImageState] = useState<
+		"idle" | "working" | "copied" | "saved" | "error"
+	>("idle");
+	const [shareState, setShareState] = useState<ShareState>({ status: "idle" });
 	const content = useRef<HTMLDivElement>(null);
 	const ready = !loading && !error && report && report.total > 0;
 	const screens = [
@@ -194,6 +210,7 @@ export default function WrappedStory({
 	];
 	const screen = screens[slide] ?? screens[0];
 	const last = slide === screens.length - 1;
+	const firstName = name.split(" ")[0];
 	const nextColor = ready ? screen.color : "ink";
 	const [palette, setPalette] = useState({
 		current: nextColor,
@@ -293,18 +310,59 @@ export default function WrappedStory({
 		onRetry();
 	}
 
-	async function copySummary() {
-		if (!report) return;
+	async function copyImage() {
+		if (!report || imageState === "working") return;
+		setImageState("working");
 		try {
-			await navigator.clipboard.writeText(
-				`${name}'s Attendance KIET Wrapped ${year}\n${report.percent.toFixed(1)}% attendance · ${report.attended} physically attended · ${report.adjusted} adjusted · ${report.absent} absent\n${report.bunks} total bunks (adjusted + absent)\n${report.persona?.title ?? ""}${report.sleepyOwl ? " · Sleepy Owl" : ""}${report.semesterSpectator ? " · Semester Spectator" : ""}\nAvailable records: ${report.firstDate} to ${report.lastDate}. Currently enrolled courses only; earlier semesters may be missing.`,
+			setImageState(
+				await copyRecapImage({
+					name: firstName,
+					year,
+					persona: report.persona?.title ?? "Wrapped",
+					percent: report.percent,
+					bunks: report.bunks,
+					adjusted: report.adjusted,
+					bestDay: report.mostActiveDay?.attended
+						? report.mostActiveDay.name
+						: "—",
+				}),
 			);
-			setCopied(true);
-			setCopyError("");
 		} catch {
-			setCopyError(
-				"Copy isn't available in this browser. You can take a screenshot of this recap.",
-			);
+			setImageState("error");
+		}
+	}
+
+	async function share() {
+		if (!onShare || shareState.status === "sharing") return;
+		setShareState({ status: "sharing" });
+		try {
+			const url = await onShare();
+			const title = `${firstName}'s ${year} Attendance Wrapped`;
+			if (navigator.share) {
+				try {
+					await navigator.share({ title, text: `${title} 👀`, url });
+					setShareState({ status: "shared", url, copied: false });
+					return;
+				} catch (reason) {
+					if (reason instanceof DOMException && reason.name === "AbortError") {
+						setShareState({ status: "shared", url, copied: false });
+						return;
+					}
+				}
+			}
+			const copied = await navigator.clipboard
+				.writeText(url)
+				.then(() => true)
+				.catch(() => false);
+			setShareState({ status: "shared", url, copied });
+		} catch (reason) {
+			setShareState({
+				status: "error",
+				message:
+					reason instanceof Error
+						? reason.message
+						: "Couldn't share right now.",
+			});
 		}
 	}
 
@@ -324,7 +382,11 @@ export default function WrappedStory({
 							<span>wrapped.</span>
 						</div>
 						<div className="wr-sticker" aria-hidden="true">
-							<svg className="wr-sticker-ring" viewBox="0 0 120 120">
+							<svg
+								className="wr-sticker-ring"
+								viewBox="0 0 120 120"
+								aria-hidden="true"
+							>
 								<defs>
 									<path
 										id="wr-ring"
@@ -341,15 +403,14 @@ export default function WrappedStory({
 						</div>
 						<div>
 							<h2 className="wr-intro-name">
-								{name.split(" ")[0]}, your attendance receipts just dropped.
+								{firstName}, your attendance receipts just dropped.
 							</h2>
 							<p className="wr-description">
 								swipe on. we counted every bunk so your parents don't have to.
 							</p>
 						</div>
 						<p className="wr-note">
-							{formatDate(report.firstDate)}–{formatDate(report.lastDate)} ·
-							current courses only
+							{formatDate(report.firstDate)}–{formatDate(report.lastDate)}
 						</p>
 					</>
 				);
@@ -383,7 +444,7 @@ export default function WrappedStory({
 							</div>
 						</div>
 						<p className="wr-note wr-push">
-							{report.present}/{report.total} credited · includes adjustments
+							{report.present}/{report.total} classes credited
 						</p>
 					</>
 				);
@@ -468,10 +529,6 @@ export default function WrappedStory({
 								<span>Recorded days</span>
 							</div>
 						</div>
-						<p className="wr-note wr-push">
-							Unique dates with absent or adjusted classes. Full days have no
-							PRESENT rows in available records.
-						</p>
 					</>
 				);
 			case "weeks":
@@ -510,10 +567,6 @@ export default function WrappedStory({
 								</p>
 							</div>
 						) : null}
-						<p className="wr-note wr-push">
-							Physical attendance count · recorded weeks only · partial weeks
-							may have fewer classes
-						</p>
 					</>
 				);
 			case "hated":
@@ -532,8 +585,7 @@ export default function WrappedStory({
 									iss class se zyada toh tu terms & conditions padhta hai.
 								</p>
 								<p className="wr-note wr-push">
-									{hated.component} · {hated.bunkRate.toFixed(1)}% bunk rate ·
-									highest absent + adjusted rate
+									{hated.bunkRate.toFixed(1)}% bunk rate
 								</p>
 							</>
 						) : (
@@ -576,9 +628,6 @@ export default function WrappedStory({
 								</div>
 							))}
 						</div>
-						<p className="wr-note wr-push">
-							Physically attended classes by weekday
-						</p>
 					</>
 				);
 			case "owl":
@@ -600,10 +649,6 @@ export default function WrappedStory({
 							{report.earlyClasses
 								? `${report.earlyBunks}/${report.earlyClasses} early classes bunked.`
 								: "evidence? what evidence? 🗿"}
-						</p>
-						<p className="wr-note wr-push">
-							First two recorded slots · badge at &gt;50% bunked, min. 4 classes
-							across 3 days
 						</p>
 					</>
 				);
@@ -675,7 +720,7 @@ export default function WrappedStory({
 				return (
 					<>
 						<h2 className="wr-title">
-							{name.split(" ")[0]}'s
+							{firstName}'s
 							<br />
 							{year} Wrapped.
 						</h2>
@@ -702,30 +747,72 @@ export default function WrappedStory({
 								</strong>
 							</div>
 						</div>
-						<p className="wr-note">
-							{report.firstDate}–{report.lastDate} · current courses only;
-							earlier semesters may be missing.
-							{failed ? ` ${failed} subjects unavailable.` : ""}
-							{report.unknown
-								? ` ${report.unknown} unknown rows excluded.`
-								: ""}
-						</p>
+						{failed ? (
+							<p className="wr-note">{failed} subjects couldn't load.</p>
+						) : null}
 						{failed ? (
 							<button type="button" className="wr-button" onClick={retry}>
 								Retry missing subjects
 							</button>
 						) : null}
-						<button
-							type="button"
-							className="wr-button wr-button-primary"
-							onClick={copySummary}
-						>
-							{copied ? <Check size={16} /> : <Copy size={16} />}
-							{copied ? "Copied" : "Copy recap"}
-						</button>
-						{copyError ? (
+						{onMakeYourOwn ? (
+							<button
+								type="button"
+								className="wr-button wr-button-primary"
+								onClick={onMakeYourOwn}
+							>
+								<Sparkles size={16} /> Make your own Wrapped
+							</button>
+						) : null}
+						{onShare ? (
+							<button
+								type="button"
+								className="wr-button wr-button-primary"
+								onClick={share}
+								disabled={shareState.status === "sharing"}
+							>
+								<Share2 size={16} />
+								{shareState.status === "sharing"
+									? "Creating link…"
+									: shareState.status === "shared"
+										? "Share again"
+										: "Share my Wrapped"}
+							</button>
+						) : null}
+						{shareState.status === "shared" ? (
+							<output className="wr-share-link">
+								{shareState.copied ? "Link copied · " : ""}
+								<a href={shareState.url} target="_blank" rel="noreferrer">
+									{shareState.url.replace(/^https?:\/\//, "")}
+								</a>
+							</output>
+						) : shareState.status === "error" ? (
 							<p className="wr-note" role="alert">
-								{copyError}
+								{shareState.message}
+							</p>
+						) : null}
+						{onMakeYourOwn ? null : (
+							<button
+								type="button"
+								className="wr-button"
+								onClick={copyImage}
+								disabled={imageState === "working"}
+							>
+								{imageState === "copied" || imageState === "saved" ? (
+									<Check size={16} />
+								) : (
+									<ImageDown size={16} />
+								)}
+								{imageState === "copied"
+									? "Image copied"
+									: imageState === "saved"
+										? "Image saved"
+										: "Copy recap image"}
+							</button>
+						)}
+						{imageState === "error" ? (
+							<p className="wr-note" role="alert">
+								Couldn't make the image. Take a screenshot instead.
 							</p>
 						) : null}
 					</>

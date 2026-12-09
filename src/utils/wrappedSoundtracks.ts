@@ -1,7 +1,6 @@
 export interface WrappedSoundtrack {
 	src: string;
 	title: string;
-	captions: string;
 }
 
 const TITLES: Record<string, string> = {
@@ -27,19 +26,12 @@ export function getWrappedSoundtrack(
 		return {
 			src: "/wrapped-assets/sleepy-owl.mp3",
 			title: "Sleepy Owl",
-			captions: "/wrapped-assets/sleepy-owl.vtt",
 		};
 	const title = TITLES[scene];
 	return title
 		? {
 				src: `/wrapped-assets/${scene}.mp3`,
 				title,
-				captions:
-					scene === "days" || scene === "intro" || scene === "attendance"
-						? "/wrapped-assets/music.vtt"
-						: scene === "adjusted"
-							? "/wrapped-assets/adjusted.vtt"
-							: "/wrapped-assets/instrumental.vtt",
 			}
 		: null;
 }

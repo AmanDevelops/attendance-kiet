@@ -9,11 +9,6 @@
 .wrapped-banner {
 	overflow: hidden;
 }
-.wrapped-banner-dot {
-	display: inline-block;
-	color: #7042d5;
-	margin-left: 12px;
-}
 .wrapped-dialog {
 	--wr-ink: #0b0b0b;
 	--wr-paper: #f6f4ee;
@@ -222,15 +217,22 @@
 .wr-push {
 	margin-top: auto;
 }
+/* Attendance KIET card: white, 2px ink border, hard shadow. */
+.wr-chip,
+.wr-breakdown > div,
+.wr-week,
+.wr-risk-list div,
+.wr-subject {
+	background: #fff;
+	color: var(--wr-ink);
+	border: 2px solid var(--wr-ink);
+	box-shadow: 3px 3px 0 var(--wr-ink);
+}
 .wr-chip {
 	align-self: flex-start;
 	font-family: system-ui, sans-serif;
 	font-weight: 700;
-	background: #fff;
-	color: var(--wr-ink);
-	border: 2px solid var(--wr-ink);
 	border-radius: 2px;
-	box-shadow: 3px 3px 0 var(--wr-ink);
 	padding: 4px 9px;
 }
 .wr-chip[data-tone="adjusted"] {
@@ -318,11 +320,7 @@
 .wr-breakdown > div {
 	min-width: 0;
 	padding: 9px 10px;
-	background: #fff;
-	color: var(--wr-ink);
-	border: 2px solid var(--wr-ink);
 	border-radius: 8px;
-	box-shadow: 3px 3px 0 var(--wr-ink);
 }
 .wr-breakdown strong {
 	font-family: "Wrapped Archivo", system-ui, sans-serif;
@@ -366,9 +364,6 @@
 }
 .wr-week {
 	padding: 14px 16px;
-	background: #fff;
-	color: var(--wr-ink);
-	border: 2px solid var(--wr-ink);
 	border-radius: 8px;
 	box-shadow: 4px 4px 0 var(--wr-ink);
 }
@@ -438,12 +433,19 @@
 }
 .wr-subject {
 	font-family: "Wrapped Archivo", system-ui, sans-serif;
-	font-size: clamp(27px, 4.5vh, 37px);
+	font-size: clamp(20px, 3.4vh, 27px);
 	font-weight: 800;
 	letter-spacing: -0.045em;
 	word-spacing: 0.12em;
 	line-height: 1.1;
-	overflow-wrap: anywhere;
+	padding: 12px 14px;
+	border-radius: 8px;
+	box-shadow: 4px 4px 0 var(--wr-ink);
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
 }
 .wr-meme {
 	margin: 0;
@@ -493,11 +495,7 @@
 	gap: 10px;
 	min-width: 0;
 	padding: 7px 10px;
-	background: #fff;
-	color: var(--wr-ink);
-	border: 2px solid var(--wr-ink);
 	border-radius: 6px;
-	box-shadow: 3px 3px 0 var(--wr-ink);
 	font-size: 11px;
 	font-weight: 700;
 	letter-spacing: 0.04em;
@@ -572,6 +570,17 @@
 	color: var(--wr-ink);
 	background: var(--wr-lime);
 	border-color: var(--wr-lime);
+}
+.wr-share-link {
+	display: block;
+	margin: 0;
+	font:
+		600 11px / 1.5 ui-monospace,
+		monospace;
+	overflow-wrap: anywhere;
+}
+.wr-share-link a {
+	color: var(--wr-lime);
 }
 .wr-footer {
 	flex-shrink: 0;
@@ -856,22 +865,6 @@
 .wr-phone[data-scene="intro"] .wr-color-wipe::after,
 .wr-phone[data-scene="summary"] .wr-color-wipe::after {
 	display: none;
-}
-.wr-phone[data-scene="hated"] .wr-subject {
-	background: #fff;
-	color: var(--wr-ink);
-	padding: 12px 14px;
-	border: 2px solid var(--wr-ink);
-	border-radius: 8px;
-	box-shadow: 4px 4px 0 var(--wr-ink);
-	font-size: clamp(20px, 3.4vh, 27px);
-	line-height: 1.1;
-	overflow-wrap: normal;
-	display: -webkit-box;
-	-webkit-box-orient: vertical;
-	-webkit-line-clamp: 2;
-	line-clamp: 2;
-	overflow: hidden;
 }
 .wr-phone[data-scene="owl"] .wr-meme img,
 .wr-phone[data-scene="persona"] .wr-meme img {

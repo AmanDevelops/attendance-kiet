@@ -47,11 +47,10 @@ test("user-supplied meme audio is exclusive to a qualifying sleepy slide", () =>
 	assert.equal(getWrappedSoundtrack("missing-scene", true), null);
 });
 
-test("adjusted slide uses its supplied song and vocal captions", () => {
+test("adjusted slide uses its supplied song", () => {
 	const track = getWrappedSoundtrack("adjusted", false);
 	assert.equal(track?.title, "Sadda Haq");
 	assert.equal(track?.src, "/wrapped-assets/adjusted.mp3");
-	assert.equal(track?.captions, "/wrapped-assets/adjusted.vtt");
 });
 
 test("intro and attendance slides use the requested songs", () => {

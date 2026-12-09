@@ -1,6 +1,6 @@
 import Cookies from "js-cookie";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppContext } from "../contexts/AppContext";
 import { AUTH_COOKIE_NAME } from "../types/constants";
 import { fetchStudentId, toDateKey } from "../types/utils";
@@ -13,15 +13,21 @@ import {
 	type WrappedReport,
 	type WrappedSubject,
 } from "../utils/wrapped";
+import {
+	readCachedWrapped,
+	shareUrl,
+	toSharedWrapped,
+	writeCachedWrapped,
+} from "../utils/wrappedShare";
+import { createShare } from "../utils/wrappedShareApi";
+import WrappedDialog, { WrappedStory } from "./Wrapped/Dialog";
 
 import "./Wrapped/wrapped.css";
 
-const WrappedStory = lazy(() => import("./Wrapped/Story"));
 const YEAR = 2026;
 
 export default function Wrapped() {
 	const { attendanceData } = useAppContext();
-	const dialog = useRef<HTMLDialogElement>(null);
 	const controller = useRef<AbortController | null>(null);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
@@ -29,28 +35,34 @@ export default function Wrapped() {
 	const [failed, setFailed] = useState(0);
 	const [isOpen, setIsOpen] = useState(false);
 	const [progress, setProgress] = useState({ completed: 0, total: 0 });
-	useEffect(() => {
-		if (!isOpen) return;
-		const overflow = document.body.style.overflow;
-		document.body.style.overflow = "hidden";
-		return () => {
-			document.body.style.overflow = overflow;
-		};
-	}, [isOpen]);
 	useEffect(() => () => controller.current?.abort(), []);
 	if (!attendanceData) return null;
 
+	const { registrationNumber, fullName } = attendanceData;
+
 	function close() {
-		for (const player of dialog.current?.querySelectorAll("audio") ?? [])
-			player.pause();
-		dialog.current?.close();
 		setIsOpen(false);
 	}
 
+	async function share() {
+		const token = Cookies.get(AUTH_COOKIE_NAME) || "";
+		if (!token || !report) throw new Error("Please log in again to share.");
+		const id = await createShare(
+			token,
+			toSharedWrapped(report, fullName, YEAR),
+		);
+		return shareUrl(id);
+	}
+
 	async function open(retry = false) {
-		dialog.current?.showModal();
 		setIsOpen(true);
 		if ((!retry && report) || loading || !attendanceData) return;
+		const cached = retry ? null : readCachedWrapped(registrationNumber, YEAR);
+		if (cached) {
+			setFailed(cached.failed);
+			setReport(cached.report);
+			return;
+		}
 		setLoading(true);
 		setError("");
 		setProgress({ completed: 0, total: 0 });
@@ -112,8 +124,10 @@ export default function Wrapped() {
 				throw new Error(
 					"CyberVidya couldn't load your attendance. Please try again.",
 				);
+			const next = calculateWrapped(subjects, YEAR, toDateKey(new Date()));
+			writeCachedWrapped(registrationNumber, YEAR, next, failures);
 			setFailed(failures);
-			setReport(calculateWrapped(subjects, YEAR, toDateKey(new Date())));
+			setReport(next);
 		} catch (reason) {
 			if (!abort.signal.aborted)
 				setError(
@@ -128,17 +142,15 @@ export default function Wrapped() {
 
 	return (
 		<>
-			<section className="style-panel style-border p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 wrapped-banner">
+			<section
+				data-snow-surface="collect"
+				className="style-panel style-border rounded-lg p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 wrapped-banner"
+			>
 				<div>
 					<p className="text-xs font-black uppercase tracking-widest flex items-center gap-2">
 						<Sparkles size={16} /> Attendance KIET presents
 					</p>
-					<h2 className="text-3xl font-black mt-2">
-						Your {YEAR} Wrapped
-						<span className="wrapped-banner-dot" aria-hidden="true">
-							✳
-						</span>
-					</h2>
+					<h2 className="text-3xl font-black mt-2">Your {YEAR} Wrapped</h2>
 					<p className="text-sm mt-2">
 						Bunks, medicals, aur tumhara academic expose.
 					</p>
@@ -151,44 +163,28 @@ export default function Wrapped() {
 					Unwrap my year <ArrowRight size={18} />
 				</button>
 			</section>
-			<dialog
-				ref={dialog}
-				aria-label="Your 2026 attendance Wrapped"
-				className="wrapped-dialog"
-				onClose={() => setIsOpen(false)}
-				onCancel={(event) => {
-					event.preventDefault();
-					close();
-				}}
-			>
-				{isOpen ? (
-					<Suspense
-						fallback={
-							<div className="wrapped-loading">
-								<output>Opening your Wrapped…</output>
-								<button type="button" onClick={close}>
-									Close
-								</button>
-							</div>
-						}
-					>
-						<WrappedStory
-							report={report}
-							loading={loading}
-							error={error}
-							failed={failed}
-							progress={progress}
-							year={YEAR}
-							name={attendanceData.fullName}
-							onClose={close}
-							onRetry={() => {
-								setReport(null);
-								void open(true);
-							}}
-						/>
-					</Suspense>
-				) : null}
-			</dialog>
+			{isOpen ? (
+				<WrappedDialog
+					label={`Your ${YEAR} attendance Wrapped`}
+					onClose={close}
+				>
+					<WrappedStory
+						report={report}
+						loading={loading}
+						error={error}
+						failed={failed}
+						progress={progress}
+						year={YEAR}
+						name={fullName}
+						onClose={close}
+						onRetry={() => {
+							setReport(null);
+							void open(true);
+						}}
+						onShare={share}
+					/>
+				</WrappedDialog>
+			) : null}
 		</>
 	);
 }
