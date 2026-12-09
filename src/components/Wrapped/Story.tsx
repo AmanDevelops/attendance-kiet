@@ -668,7 +668,7 @@ export default function WrappedStory({
 								alt="A uniformed trooper"
 								caption="HOD’s strongest soldier reporting for unpaid duty. 🫡"
 							/>
-						) : persona?.title === "Lowkey Cooked" ? (
+						) : persona?.title === "75% Edgelord" ? (
 							<Meme
 								file="borderline-head"
 								alt="A soldier with a thousand-yard stare"

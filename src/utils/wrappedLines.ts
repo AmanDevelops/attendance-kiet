@@ -53,7 +53,7 @@ export const WRAPPED_LINES = {
 		"Sharma ji ka beta spotted. 🤓",
 		"mummy ka favourite bachcha confirmed. 🏆",
 	],
-	"Lowkey Cooked": [
+	"75% Edgelord": [
 		"75% dekhte hi: moye moye. 🎻",
 		"abhi hum zinda hain. 🫡",
 		"bhagwan bharose chal rahi hai life. 🙏",
