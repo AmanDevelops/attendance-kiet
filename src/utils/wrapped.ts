@@ -39,7 +39,7 @@ export interface WrappedWeekday extends WrappedCounts {
 	name: string;
 }
 export interface WrappedPersona {
-	title: "Caveman" | "Attendance Trooper" | "Borderline Head" | "Exam Refugee";
+	title: "Caveman" | "Attendance Trooper" | "Lowkey Cooked" | "Exam Refugee";
 	subtitle: string;
 }
 export interface WrappedReport extends WrappedCounts {
@@ -158,7 +158,7 @@ export function getWrappedPersona(
 		};
 	if (percent >= 75)
 		return {
-			title: "Borderline Head",
+			title: "Lowkey Cooked",
 			subtitle: "ek bunk aur. phir calculator nikaal.",
 		};
 	if (percent >= 60)
