@@ -44,7 +44,6 @@ export default function SharedWrapped({
 				report={shared?.report ?? null}
 				loading={!shared && !error}
 				error={error}
-				failed={0}
 				progress={NO_PROGRESS}
 				year={shared?.year ?? new Date().getFullYear()}
 				name={shared?.name ?? ""}

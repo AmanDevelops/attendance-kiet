@@ -28,7 +28,6 @@ interface Props {
 	report: WrappedReport | null;
 	loading: boolean;
 	error: string;
-	failed: number;
 	progress: { completed: number; total: number };
 	year: number;
 	name: string;
@@ -174,7 +173,6 @@ export default function WrappedStory({
 	report,
 	loading,
 	error,
-	failed,
 	progress,
 	year,
 	name,
@@ -793,13 +791,6 @@ export default function WrappedStory({
 								</div>
 							) : null}
 						</div>
-						{failed ? (
-							<p className="wr-note">
-								{failed === 1
-									? "1 subject ne CyberVidya ko bhi ghost kar diya 👻 isliye count nahi hua."
-									: `${failed} subjects ne CyberVidya ko bhi ghost kar diya 👻 isliye count nahi hue.`}
-							</p>
-						) : null}
 						{onMakeYourOwn ? (
 							<button
 								type="button"

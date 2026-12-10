@@ -32,7 +32,6 @@ export default function Wrapped() {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
 	const [report, setReport] = useState<WrappedReport | null>(null);
-	const [failed, setFailed] = useState(0);
 	const [isOpen, setIsOpen] = useState(false);
 	const [progress, setProgress] = useState({ completed: 0, total: 0 });
 	useEffect(() => () => controller.current?.abort(), []);
@@ -59,7 +58,6 @@ export default function Wrapped() {
 		if ((!retry && report) || loading || !attendanceData) return;
 		const cached = retry ? null : readCachedWrapped(registrationNumber, YEAR);
 		if (cached) {
-			setFailed(cached.failed);
 			setReport(cached.report);
 			return;
 		}
@@ -126,7 +124,6 @@ export default function Wrapped() {
 				);
 			const next = calculateWrapped(subjects, YEAR, toDateKey(new Date()));
 			writeCachedWrapped(registrationNumber, YEAR, next, failures);
-			setFailed(failures);
 			setReport(next);
 		} catch (reason) {
 			if (!abort.signal.aborted)
@@ -172,7 +169,6 @@ export default function Wrapped() {
 						report={report}
 						loading={loading}
 						error={error}
-						failed={failed}
 						progress={progress}
 						year={YEAR}
 						name={fullName}
