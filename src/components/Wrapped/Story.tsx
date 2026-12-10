@@ -527,7 +527,7 @@ export default function WrappedStory({
 						</div>
 						<p className="wr-description">
 							{report.bunkedDays
-								? pickLine("days", firstName)
+								? `${report.bunkedDays} din se gayab! Sheila se zyada attitude toh tumhara hai. 💅`
 								: pickLine("daysNone", firstName)}
 						</p>
 						<div className="wr-breakdown">

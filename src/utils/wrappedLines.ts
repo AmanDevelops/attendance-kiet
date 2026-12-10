@@ -30,11 +30,6 @@ export const WRAPPED_LINES = {
 		"red flag nahi, green flag subject. 💚",
 		"teacher ka favourite student? nahi, subject ka. 🫶",
 	],
-	days: [
-		"kuch toh gadbad hai, Daya. 🕵️",
-		"tareekh pe tareekh, tareekh pe tareekh. ⚖️",
-		"Don ko pakadna mushkil hi nahi, naamumkin hai. 🕶️",
-	],
 	daysNone: ["aura +1000. 🗿", "main hoon na. 😤"],
 	owlSleepy: [
 		"first 2 lectures got ‘aaj nahi, kal pakka’ treatment. 😭",
