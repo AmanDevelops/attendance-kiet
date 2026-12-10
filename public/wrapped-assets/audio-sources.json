@@ -81,15 +81,6 @@
 		"changes": "Hit into “Zinda hai to pyaala poora bhar le” through “choora kaanch kar le”; loudness normalized and faded."
 	},
 	{
-		"slide": "summary",
-		"title": "No Church in the Wild",
-		"artist": "JAŸ-Z, Kanye West feat. Frank Ocean & The-Dream",
-		"source": "https://www.youtube.com/watch?v=AA_6dW_OQPU",
-		"excerptStart": 10.7,
-		"excerptSeconds": 25.8,
-		"changes": "From “Human beings in a mob” to “No church in the wild”; loudness normalized and faded."
-	},
-	{
 		"slide": "hated",
 		"title": "We Don't Talk Anymore",
 		"artist": "Charlie Puth feat. Selena Gomez",
@@ -105,5 +96,14 @@
 		"excerptStart": 53.0,
 		"excerptSeconds": 26,
 		"changes": "From “I think they call this love” through “every night, every day”; loudness normalized and faded."
+	},
+	{
+		"slide": "summary",
+		"title": "Sunflower (Spider-Man: Into the Spider-Verse)",
+		"artist": "Post Malone, Swae Lee",
+		"source": "https://www.youtube.com/watch?v=ApXoWvfEYVU",
+		"excerptStart": 0.6,
+		"excerptSeconds": 29.3,
+		"changes": "Opening of the song up to the first verse; loudness normalized and faded."
 	}
 ]

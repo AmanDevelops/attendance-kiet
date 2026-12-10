@@ -16,7 +16,7 @@ const TITLES: Record<string, string> = {
 	owl: "Sleepy Owl",
 	persona: "Highway to Hell — AC/DC",
 	spectator: "Beat It — Michael Jackson",
-	summary: "No Church in the Wild — JAŸ-Z, Kanye West",
+	summary: "Sunflower — Post Malone, Swae Lee",
 };
 
 export function getWrappedSoundtrack(scene: string): WrappedSoundtrack | null {

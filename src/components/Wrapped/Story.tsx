@@ -682,10 +682,6 @@ export default function WrappedStory({
 								? `${report.earlyBunks}/${report.earlyClasses} early classes bunked.`
 								: "evidence? what evidence? 🗿"}
 						</p>
-						<div className="wr-alarm" aria-hidden="true">
-							<span className="wr-alarm-clock">⏰</span>
-							<span className="wr-alarm-btn">Snooze</span>
-						</div>
 					</>
 				);
 			case "persona":
