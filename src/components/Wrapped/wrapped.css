@@ -1154,3 +1154,49 @@
 	white-space: nowrap;
 	font-size: 22px;
 }
+
+/* Last slide must fit without scrolling, even on small phones. */
+.wr-phone[data-scene="summary"] .wr-slide {
+	gap: 10px;
+	padding-top: clamp(14px, 3vh, 32px);
+}
+.wr-phone[data-scene="summary"] .wr-title {
+	font-size: clamp(26px, 4.4vh, 36px);
+}
+.wr-phone[data-scene="summary"] .wr-tile {
+	padding: clamp(8px, 1.4vh, 13px) 12px;
+}
+.wr-phone[data-scene="summary"] .wr-tile strong {
+	font-size: clamp(22px, 3.6vh, 30px);
+}
+.wr-phone[data-scene="summary"] .wr-button {
+	padding: clamp(9px, 1.5vh, 12px) 12px;
+}
+.wr-actions {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: 1fr;
+	gap: 10px;
+}
+@media (max-height: 740px) {
+	.wr-phone[data-scene="summary"] .wr-slide {
+		gap: 7px;
+		padding-top: 10px;
+		padding-bottom: 10px;
+	}
+	.wr-phone[data-scene="summary"] .wr-title {
+		font-size: 24px;
+	}
+	.wr-phone[data-scene="summary"] .wr-summary {
+		gap: 6px;
+	}
+	.wr-phone[data-scene="summary"] .wr-tile {
+		padding: 6px 10px;
+	}
+	.wr-phone[data-scene="summary"] .wr-tile strong {
+		font-size: 19px;
+	}
+	.wr-phone[data-scene="summary"] .wr-button {
+		padding: 8px 10px;
+	}
+}

@@ -147,7 +147,8 @@ test("Monday weeks expose honest boundary ranges and rank physical counts before
 	assert.equal(report.weeks[2].rangeEnd, "2026-01-13");
 	assert.equal(report.weeks[2].lastDate, "2026-01-12");
 	assert.equal(report.mostActiveWeek?.weekStart, "2026-01-05");
-	assert.equal(report.leastActiveWeek?.weekStart, "2026-01-12");
+	// 12 Jan had only 1 class so far, too short to rank.
+	assert.equal(report.leastActiveWeek?.weekStart, "2025-12-29");
 	assert.equal(report.mostActiveDay?.name, "Monday");
 });
 
@@ -360,4 +361,27 @@ test("least active week is never the same week as most active", () => {
 	);
 	assert.equal(report.mostActiveWeek?.weekStart, "2026-03-02");
 	assert.equal(report.leastActiveWeek, undefined);
+});
+
+test("least active week must be a full timetable week that was bunked", () => {
+	const week = (start: number, present: number, total: number) =>
+		Array.from({ length: total }, (_, i) =>
+			row(
+				`2026-09-${String(start + (i % 5)).padStart(2, "0")}`,
+				i < present ? "PRESENT" : "ABSENT",
+			),
+		);
+	const report = calculateWrapped(
+		[
+			subject("Math", [
+				...week(7, 10, 10),
+				...week(14, 3, 6), // holiday week: only 6 classes ran
+				...week(21, 4, 10), // full week, mostly bunked
+				...week(28, 9, 10),
+			]),
+		],
+		2026,
+		"2026-10-05",
+	);
+	assert.equal(report.leastActiveWeek?.weekStart, "2026-09-21");
 });

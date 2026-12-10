@@ -594,7 +594,7 @@ export default function WrappedStory({
 									<Count value={hated.bunks} />
 								</div>
 								<p className="wr-description">
-									iss class se zyada toh tu terms & conditions padhta hai.
+									iss class se zyada toh tum terms & conditions padhte ho.
 								</p>
 								<p className="wr-note wr-push">
 									{hated.bunkRate.toFixed(1)}% bunk rate
@@ -800,11 +800,6 @@ export default function WrappedStory({
 									: `${failed} subjects ne CyberVidya ko bhi ghost kar diya 👻 isliye count nahi hue.`}
 							</p>
 						) : null}
-						{failed ? (
-							<button type="button" className="wr-button" onClick={retry}>
-								Retry missing subjects
-							</button>
-						) : null}
 						{onMakeYourOwn ? (
 							<button
 								type="button"
@@ -842,23 +837,30 @@ export default function WrappedStory({
 							</p>
 						) : null}
 						{onMakeYourOwn ? null : (
-							<button
-								type="button"
-								className="wr-button"
-								onClick={copyImage}
-								disabled={imageState === "working"}
-							>
-								{imageState === "copied" || imageState === "saved" ? (
-									<Check size={16} />
-								) : (
-									<ImageDown size={16} />
-								)}
-								{imageState === "copied"
-									? "Image copied"
-									: imageState === "saved"
-										? "Image saved"
-										: "Copy recap image"}
-							</button>
+							<div className="wr-actions">
+								<button
+									type="button"
+									className="wr-button"
+									onClick={copyImage}
+									disabled={imageState === "working"}
+								>
+									{imageState === "copied" || imageState === "saved" ? (
+										<Check size={16} />
+									) : (
+										<ImageDown size={16} />
+									)}
+									{imageState === "copied"
+										? "Image copied"
+										: imageState === "saved"
+											? "Image saved"
+											: "Copy image"}
+								</button>
+								{failed ? (
+									<button type="button" className="wr-button" onClick={retry}>
+										<RotateCcw size={16} /> Retry
+									</button>
+								) : null}
+							</div>
 						)}
 						{imageState === "error" ? (
 							<p className="wr-note" role="alert">
