@@ -555,23 +555,42 @@
 .wr-tile .wr-summary-name {
 	font-size: 26px;
 }
+/* Attendance KIET button: 2px border, hard shadow, bold uppercase. */
 .wr-button {
-	border: 1px solid currentColor;
-	border-radius: 99px;
-	padding: 11px 17px;
-	font-size: 12px;
-	font-weight: 700;
-	background: transparent;
-	color: inherit;
+	--wr-edge: var(--wr-ink);
+	border: 2px solid var(--wr-edge);
+	border-radius: 4px;
+	padding: 12px 16px;
+	font:
+		800 12px / 1 system-ui,
+		sans-serif;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	background: #fff;
+	color: var(--wr-ink);
+	box-shadow: 4px 4px 0 var(--wr-edge);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
+	transition:
+		transform 160ms ease,
+		box-shadow 160ms ease;
+}
+.wr-button:hover:not(:disabled) {
+	transform: translate(-1px, -2px);
+	box-shadow: 5px 6px 0 var(--wr-edge);
+}
+.wr-button:active:not(:disabled) {
+	transform: translate(3px, 3px);
+	box-shadow: 1px 1px 0 var(--wr-edge);
 }
 .wr-button-primary {
-	color: var(--wr-ink);
 	background: var(--wr-lime);
-	border-color: var(--wr-lime);
+}
+/* On the black slides the edge flips to white, like the app's dark mode. */
+.wr-phone[data-color="ink"] .wr-button {
+	--wr-edge: var(--wr-paper);
 }
 .wr-share-link {
 	display: block;
