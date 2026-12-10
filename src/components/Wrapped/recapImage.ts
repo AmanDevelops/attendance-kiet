@@ -5,16 +5,48 @@ export interface RecapCard {
 	percent: number;
 	bunks: number;
 	adjusted: number;
+	daysBunked: number;
 	bestDay: string;
+	earlyBunks: string;
+	hated?: string;
+	loved?: string;
 }
 
+// Instagram/WhatsApp story size.
 const W = 1080;
-const H = 1350;
+const H = 1920;
 const PAD = 72;
+const GAP = 24;
 const INK = "#0b0b0b";
 const PAPER = "#f6f4ee";
+const LIME = "#d7ff3f";
+const ORANGE = "#ff6a1f";
+const PURPLE = "#c9b3ff";
+const PINK = "#ff8ac9";
 const DISPLAY = '"Wrapped Archivo", system-ui, sans-serif';
 const MONO = "ui-monospace, SFMono-Regular, Consolas, monospace";
+
+/** Shrinks text to fit, then ellipsizes, instead of squashing letters. */
+function fitText(
+	ctx: CanvasRenderingContext2D,
+	text: string,
+	x: number,
+	y: number,
+	maxWidth: number,
+	size: number,
+	minSize: number,
+) {
+	let current = size;
+	ctx.font = `900 ${current}px ${DISPLAY}`;
+	while (current > minSize && ctx.measureText(text).width > maxWidth) {
+		current -= 2;
+		ctx.font = `900 ${current}px ${DISPLAY}`;
+	}
+	let shown = text;
+	while (shown.length > 1 && ctx.measureText(shown).width > maxWidth)
+		shown = `${shown.slice(0, -2).trimEnd()}…`;
+	ctx.fillText(shown, x, y);
+}
 
 function tile(
 	ctx: CanvasRenderingContext2D,
@@ -25,6 +57,7 @@ function tile(
 	color: string,
 	label: string,
 	value: string,
+	size = 84,
 ) {
 	ctx.fillStyle = color;
 	ctx.beginPath();
@@ -32,12 +65,11 @@ function tile(
 	ctx.fill();
 	ctx.fillStyle = INK;
 	ctx.font = `700 26px ${MONO}`;
-	ctx.fillText(label.toUpperCase(), x + 36, y + 60);
-	ctx.font = `900 84px ${DISPLAY}`;
-	ctx.fillText(value, x + 32, y + h - 44, w - 64);
+	ctx.fillText(label.toUpperCase(), x + 36, y + 58);
+	fitText(ctx, value, x + 34, y + h - 40, w - 68, size, 36);
 }
 
-/** Draws the last Wrapped slide as a 4:5 PNG, ready for Instagram/WhatsApp. */
+/** Draws the full Wrapped recap as a 9:16 PNG, ready for stories. */
 export async function renderRecapImage(card: RecapCard): Promise<Blob> {
 	await document.fonts.load(`900 84px ${DISPLAY}`).catch(() => undefined);
 	const canvas = document.createElement("canvas");
@@ -48,66 +80,59 @@ export async function renderRecapImage(card: RecapCard): Promise<Blob> {
 
 	ctx.fillStyle = INK;
 	ctx.fillRect(0, 0, W, H);
-	ctx.textBaseline = "alphabetic";
+	const inner = W - PAD * 2;
+	const half = (inner - GAP) / 2;
 
 	ctx.fillStyle = PAPER;
-	ctx.font = `900 104px ${DISPLAY}`;
-	ctx.fillText(`${card.name}'s`, PAD, 200, W - PAD * 2);
-	ctx.fillText(`${card.year} Wrapped.`, PAD, 310, W - PAD * 2);
+	fitText(ctx, `${card.name}'s`, PAD, 200, inner, 112, 64);
+	fitText(ctx, `${card.year} Wrapped.`, PAD, 318, inner, 112, 64);
 
-	const inner = W - PAD * 2;
-	ctx.fillStyle = "#d7ff3f";
-	ctx.beginPath();
-	ctx.roundRect(PAD, 380, inner, 160, 28);
-	ctx.fill();
-	ctx.fillStyle = INK;
-	ctx.font = `900 72px ${DISPLAY}`;
-	ctx.fillText(card.persona, PAD + 40, 485, inner - 80);
-
-	const gap = 24;
-	const half = (inner - gap) / 2;
-	const top = 564;
-	const h = 250;
+	let y = 384;
 	tile(
 		ctx,
 		PAD,
-		top,
-		half,
-		h,
-		PAPER,
-		"Attendance",
-		`${card.percent.toFixed(1)}%`,
+		y,
+		inner,
+		170,
+		LIME,
+		"Attendance personality",
+		card.persona,
+		76,
 	);
-	tile(
-		ctx,
-		PAD + half + gap,
-		top,
-		half,
-		h,
-		"#ff6a1f",
-		"Bunks",
-		String(card.bunks),
-	);
-	tile(
-		ctx,
-		PAD,
-		top + h + gap,
-		half,
-		h,
-		"#c9b3ff",
-		"Adjusted",
-		String(card.adjusted),
-	);
-	tile(
-		ctx,
-		PAD + half + gap,
-		top + h + gap,
-		half,
-		h,
-		PAPER,
-		"Best day",
-		card.bestDay,
-	);
+	y += 170 + GAP;
+
+	const rows: [string, string, string, string, string, string][] = [
+		[
+			PAPER,
+			"Attendance",
+			`${card.percent.toFixed(1)}%`,
+			ORANGE,
+			"Bunks",
+			String(card.bunks),
+		],
+		[
+			PURPLE,
+			"Adjusted",
+			String(card.adjusted),
+			PAPER,
+			"Days bunked",
+			String(card.daysBunked),
+		],
+		[PAPER, "Best day", card.bestDay, PURPLE, "Early bunks", card.earlyBunks],
+	];
+	for (const [c1, l1, v1, c2, l2, v2] of rows) {
+		tile(ctx, PAD, y, half, 220, c1, l1, v1);
+		tile(ctx, PAD + half + GAP, y, half, 220, c2, l2, v2);
+		y += 220 + GAP;
+	}
+	if (card.hated) {
+		tile(ctx, PAD, y, inner, 170, PINK, "Most hated class", card.hated, 60);
+		y += 170 + GAP;
+	}
+	if (card.loved) {
+		tile(ctx, PAD, y, inner, 170, LIME, "Favourite class", card.loved, 60);
+		y += 170 + GAP;
+	}
 
 	ctx.fillStyle = PAPER;
 	ctx.globalAlpha = 0.7;

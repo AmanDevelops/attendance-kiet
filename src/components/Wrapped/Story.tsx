@@ -326,9 +326,15 @@ export default function WrappedStory({
 					percent: report.percent,
 					bunks: report.bunks,
 					adjusted: report.adjusted,
+					daysBunked: report.bunkedDays,
 					bestDay: report.mostActiveDay?.attended
 						? report.mostActiveDay.name
 						: "—",
+					earlyBunks: report.earlyClasses
+						? `${report.earlyBunks}/${report.earlyClasses}`
+						: "—",
+					hated: report.mostHated?.bunks ? report.mostHated.name : undefined,
+					loved: report.mostLoved?.name,
 				}),
 			);
 		} catch {
@@ -790,8 +796,8 @@ export default function WrappedStory({
 						{failed ? (
 							<p className="wr-note">
 								{failed === 1
-									? "1 subject didn't load from CyberVidya, so it isn't counted. itna hated tha ki CyberVidya ne bhi bunk maar diya. 💀"
-									: `${failed} subjects didn't load from CyberVidya, so they aren't counted. itne hated the ki CyberVidya ne bhi bunk maar diya. 💀`}
+									? "1 subject ne CyberVidya ko bhi ghost kar diya 👻 isliye count nahi hua."
+									: `${failed} subjects ne CyberVidya ko bhi ghost kar diya 👻 isliye count nahi hue.`}
 							</p>
 						) : null}
 						{failed ? (
