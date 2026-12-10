@@ -1148,11 +1148,16 @@
 	}
 }
 
-.wr-tile .wr-tile-clip {
+/* Subject names on the last slide: up to two lines, then "…". */
+.wr-phone[data-scene="summary"] .wr-tile .wr-tile-clip {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
 	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	font-size: 22px;
+	font-size: clamp(15px, 2.2vh, 18px);
+	line-height: 1.15;
+	letter-spacing: -0.03em;
 }
 
 /* Last slide must fit without scrolling, even on small phones. */

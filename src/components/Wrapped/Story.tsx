@@ -752,7 +752,9 @@ export default function WrappedStory({
 						</div>
 					</>
 				);
-			case "summary":
+			case "summary": {
+				const hatedName = hated?.bunks ? hated.name : undefined;
+				const lovedName = report.mostLoved?.name;
 				return (
 					<>
 						<h2 className="wr-title">
@@ -782,11 +784,27 @@ export default function WrappedStory({
 									{day?.attended ? day.name : "—"}
 								</strong>
 							</div>
-							{report.mostLoved ? (
-								<div className="wr-tile" data-color="pink" data-wide="true">
-									<span className="wr-tile-label">Favourite class</span>
+							{hatedName ? (
+								<div
+									className="wr-tile"
+									data-color="pink"
+									data-wide={!lovedName}
+								>
+									<span className="wr-tile-label">Most hated</span>
 									<strong className="wr-summary-name wr-tile-clip">
-										{report.mostLoved.name}
+										{hatedName}
+									</strong>
+								</div>
+							) : null}
+							{lovedName ? (
+								<div
+									className="wr-tile"
+									data-color="lime"
+									data-wide={!hatedName}
+								>
+									<span className="wr-tile-label">Favourite</span>
+									<strong className="wr-summary-name wr-tile-clip">
+										{lovedName}
 									</strong>
 								</div>
 							) : null}
@@ -855,6 +873,7 @@ export default function WrappedStory({
 						) : null}
 					</>
 				);
+			}
 		}
 	}
 
