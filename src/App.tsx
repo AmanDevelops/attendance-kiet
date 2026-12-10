@@ -26,7 +26,7 @@ import {
 	saveTheme,
 	type Theme,
 } from "./utils/theme";
-import { SHARE_PARAM } from "./utils/wrappedShare";
+import { parseShareParam, SHARE_PARAM } from "./utils/wrappedShare";
 
 // setTimeout stores its delay in a signed 32-bit int, so anything past this
 // fires immediately instead of waiting. We cap each wait to this and re-check.
@@ -69,7 +69,9 @@ function App() {
 	);
 	const tokenLoginStartedRef = useRef<boolean>(false);
 	const [sharedWrappedId, setSharedWrappedId] = useState<string | null>(() =>
-		new URLSearchParams(window.location.search).get(SHARE_PARAM),
+		parseShareParam(
+			new URLSearchParams(window.location.search).get(SHARE_PARAM),
+		),
 	);
 
 	const closeSharedWrapped = () => {

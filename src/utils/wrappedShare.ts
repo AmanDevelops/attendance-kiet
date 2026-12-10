@@ -91,6 +91,20 @@ export function parseSharedWrapped(
 
 export const SHARE_PARAM = "wrapped";
 
+const SHARE_ID_PREFIX_RE = /^([A-Za-z0-9_-]{12})(?:\s|$)/;
+
+/**
+ * Extracts the 12-char share id from `?wrapped=...`, recovering the id when a
+ * share sheet or messenger appends the share title after whitespace.
+ */
+export function parseShareParam(raw: string | null): string | null {
+	if (!raw) return null;
+	const trimmed = raw.trim();
+	if (!trimmed) return null;
+	const match = trimmed.match(SHARE_ID_PREFIX_RE);
+	return match ? match[1] : trimmed;
+}
+
 export function shareUrl(id: string): string {
 	const url = new URL(window.location.pathname, window.location.origin);
 	url.searchParams.set(SHARE_PARAM, id);

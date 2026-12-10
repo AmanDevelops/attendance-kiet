@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAppContext } from "../contexts/AppContext";
 import { AUTH_COOKIE_NAME } from "../types/constants";
 import { fetchStudentId, toDateKey } from "../types/utils";
+import { toCount } from "../utils/attendanceMath";
 import {
 	fetchSubjectLectureBuckets,
 	primaryLectureBucket,
@@ -81,7 +82,12 @@ export default function Wrapped() {
 					(course.attendanceCourseComponentNameInfoList ?? [])
 						.filter(
 							(component) =>
-								course.courseId > 0 && component.courseComponentId > 0,
+								course.courseId > 0 &&
+								component.courseComponentId > 0 &&
+								(component.isProjected ||
+									toCount(component.numberOfPeriods) > 0 ||
+									toCount(component.numberOfPresent) > 0 ||
+									toCount(component.numberOfExtraAttendance) > 0),
 						)
 						.map((component) => ({ course, component })),
 			);

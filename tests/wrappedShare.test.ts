@@ -3,6 +3,7 @@ import test from "node:test";
 import { calculateWrapped } from "../src/utils/wrapped.ts";
 import {
 	parseSharedWrapped,
+	parseShareParam,
 	readCachedWrapped,
 	toSharedWrapped,
 	writeCachedWrapped,
@@ -106,4 +107,16 @@ test("cache entries from older versions are ignored and cleaned up", () => {
 	assert.equal(readCachedWrapped("A1", 2026, 2), null);
 	writeCachedWrapped("A1", 2026, report, 0, 2);
 	assert.deepEqual([...store.keys()], ["wrapped-report:v4:A1:2026"]);
+});
+
+test("parseShareParam recovers 12-char id when share text is appended", () => {
+	assert.equal(parseShareParam("JeMZb-qw5wNi"), "JeMZb-qw5wNi");
+	assert.equal(
+		parseShareParam("JeMZb-qw5wNi Abhay's 2026 Attendance Wrapped 👀"),
+		"JeMZb-qw5wNi",
+	);
+	assert.equal(parseShareParam("  JeMZb-qw5wNi \n"), "JeMZb-qw5wNi");
+	assert.equal(parseShareParam("bad-id"), "bad-id");
+	assert.equal(parseShareParam("   "), null);
+	assert.equal(parseShareParam(null), null);
 });
