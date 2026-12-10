@@ -1,0 +1,109 @@
+[
+	{
+		"slide": "intro",
+		"title": "Gentleman",
+		"artist": "PSY",
+		"source": "https://www.youtube.com/watch?v=ASO_zypdnsQ",
+		"excerptStart": 5,
+		"excerptSeconds": 16,
+		"changes": "User-requested excerpt; loudness normalized and faded."
+	},
+	{
+		"slide": "attendance",
+		"title": "Flower In A Hurricane",
+		"artist": "Justice feat. Tame Impala, SZA, King Gizzard & the Lizard Wizard",
+		"source": "https://www.youtube.com/watch?v=5dPwBWvmcbQ",
+		"excerptStart": 60,
+		"excerptSeconds": 20,
+		"changes": "User-requested excerpt; loudness normalized and faded."
+	},
+	{
+		"slide": "adjusted",
+		"title": "Sadda Haq",
+		"source": "User-provided WhatsApp audio",
+		"original": "user-provided WhatsApp audio (not shipped)",
+		"excerptStart": 107.55,
+		"excerptSeconds": 16,
+		"changes": "Trimmed to begin just before the chorus line; loudness normalized, short fades, re-encoded to MP3."
+	},
+	{
+		"slide": "spectator",
+		"title": "Beat It",
+		"artist": "Michael Jackson",
+		"source": "https://www.youtube.com/watch?v=kOn-HdEg6AQ",
+		"excerptStart": 58,
+		"excerptSeconds": 16,
+		"changes": "Excerpted, normalized and faded."
+	},
+	{
+		"slide": "bunks",
+		"title": "Aal Izz Well",
+		"artist": "Sonu Nigam, Swanand Kirkire & Shaan (3 Idiots)",
+		"source": "https://www.youtube.com/watch?v=uz9QHe9bqjE",
+		"excerptStart": 62.6,
+		"excerptSeconds": 53,
+		"changes": "From “Jab life ho out of control” to just before “Confusion hi confusion hai”; loudness normalized and faded."
+	},
+	{
+		"slide": "weeks",
+		"title": "São Paulo",
+		"artist": "The Weeknd",
+		"source": "https://www.youtube.com/watch?v=AQ5NlI-SJR0",
+		"excerptStart": 113,
+		"excerptSeconds": 18,
+		"changes": "Starts on the build-up before “Baby, ride me to the darkness of the night”; loudness normalized and faded."
+	},
+	{
+		"slide": "persona",
+		"title": "Highway to Hell",
+		"artist": "AC/DC",
+		"source": "https://www.youtube.com/watch?v=zi60ZrJj34M",
+		"excerptStart": 0.2,
+		"excerptSeconds": 26,
+		"changes": "Opening riff through the first vocal line; loudness normalized and faded."
+	},
+	{
+		"slide": "days",
+		"title": "Sheila Ki Jawani",
+		"artist": "Sunidhi Chauhan, Vishal Dadlani (Tees Maar Khan)",
+		"source": "https://www.youtube.com/watch?v=ZTmF2v59CtI",
+		"excerptStart": 8.8,
+		"excerptSeconds": 18.6,
+		"changes": "From “I know you want it” through “…ki hai deewani” and the hook after it; loudness normalized and faded."
+	},
+	{
+		"slide": "day",
+		"title": "Zinda",
+		"artist": "Siddharth Mahadevan (Bhaag Milkha Bhaag)",
+		"source": "https://www.youtube.com/watch?v=Ax0G_P2dSBw",
+		"excerptStart": 63,
+		"excerptSeconds": 19.6,
+		"changes": "Hit into “Zinda hai to pyaala poora bhar le” through “choora kaanch kar le”; loudness normalized and faded."
+	},
+	{
+		"slide": "hated",
+		"title": "We Don't Talk Anymore",
+		"artist": "Charlie Puth feat. Selena Gomez",
+		"source": "https://www.youtube.com/watch?v=3AtDnEC4zak",
+		"excerptStart": 3.0,
+		"excerptSeconds": 19.3,
+		"changes": "Opening chorus; loudness normalized and faded."
+	},
+	{
+		"slide": "loved",
+		"title": "I Think They Call This Love (Cover)",
+		"source": "https://www.youtube.com/watch?v=CnEqrgMlWLQ",
+		"excerptStart": 53.0,
+		"excerptSeconds": 26,
+		"changes": "From “I think they call this love” through “every night, every day”; loudness normalized and faded."
+	},
+	{
+		"slide": "summary",
+		"title": "Sunflower (Spider-Man: Into the Spider-Verse)",
+		"artist": "Post Malone, Swae Lee",
+		"source": "https://www.youtube.com/watch?v=ApXoWvfEYVU",
+		"excerptStart": 0.6,
+		"excerptSeconds": 29.3,
+		"changes": "Opening of the song up to the first verse; loudness normalized and faded."
+	}
+]

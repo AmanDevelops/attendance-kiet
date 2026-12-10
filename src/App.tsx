@@ -4,6 +4,7 @@ import ExtensionUpdateNotice from "./components/ExtensionUpdateNotice";
 import Footer from "./components/Footer";
 import LoginForm from "./components/LoginForm";
 import TnC from "./components/TnC";
+import SharedWrapped from "./components/Wrapped/Shared";
 import {
 	AttendanceDataContext,
 	useAttendanceCriteria,
@@ -25,6 +26,7 @@ import {
 	saveTheme,
 	type Theme,
 } from "./utils/theme";
+import { SHARE_PARAM } from "./utils/wrappedShare";
 
 // setTimeout stores its delay in a signed 32-bit int, so anything past this
 // fires immediately instead of waiting. We cap each wait to this and re-check.
@@ -66,6 +68,16 @@ function App() {
 		new URLSearchParams(window.location.search).get("token"),
 	);
 	const tokenLoginStartedRef = useRef<boolean>(false);
+	const [sharedWrappedId, setSharedWrappedId] = useState<string | null>(() =>
+		new URLSearchParams(window.location.search).get(SHARE_PARAM),
+	);
+
+	const closeSharedWrapped = () => {
+		const url = new URL(window.location.href);
+		url.searchParams.delete(SHARE_PARAM);
+		window.history.replaceState({}, document.title, url);
+		setSharedWrappedId(null);
+	};
 
 	const handleModeChange = (mode: "proxy" | "live") => {
 		if (mode === "live") {
@@ -224,6 +236,9 @@ function App() {
 			</div>
 
 			<Footer theme={theme} onToggleTheme={toggleTheme} />
+			{sharedWrappedId ? (
+				<SharedWrapped id={sharedWrappedId} onExit={closeSharedWrapped} />
+			) : null}
 		</div>
 	);
 }
