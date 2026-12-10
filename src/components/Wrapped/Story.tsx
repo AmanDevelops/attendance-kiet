@@ -120,6 +120,42 @@ function Blocks({ filled, total }: { filled: number; total: number }) {
 	);
 }
 
+// [left %, top %, twinkle delay s] for the Sleepy Owl night sky.
+const NIGHT_STARS = [
+	[8, 14, 0],
+	[30, 9, 1.1],
+	[52, 16, 0.5],
+	[88, 22, 1.7],
+	[6, 46, 0.8],
+	[94, 52, 2.2],
+	[14, 72, 1.4],
+	[84, 78, 0.3],
+	[46, 88, 1.9],
+	[70, 64, 2.6],
+] as const;
+
+/** Sleepy Owl background: rocking moon, twinkling stars, drifting clouds. */
+function NightSky() {
+	return (
+		<div className="wr-night" aria-hidden="true">
+			<span className="wr-moon" />
+			{NIGHT_STARS.map(([left, top, delay]) => (
+				<i
+					key={`${left}-${top}`}
+					className="wr-twinkle"
+					style={{
+						left: `${left}%`,
+						top: `${top}%`,
+						animationDelay: `${delay}s`,
+					}}
+				/>
+			))}
+			<span className="wr-cloud" />
+			<span className="wr-cloud" data-slow="true" />
+		</div>
+	);
+}
+
 const CONFETTI_COLORS = ["#d7ff3f", "#ff6a1f", "#c9b3ff", "#ff8ac9", "#f6f4ee"];
 
 function Confetti() {
@@ -202,7 +238,7 @@ export default function WrappedStory({
 			? [{ id: "loved", label: "Most favourite class", color: "lime" }]
 			: []),
 		{ id: "day", label: "Most active day", color: "orange" },
-		{ id: "owl", label: "Morning habits", color: "paper" },
+		{ id: "owl", label: "Morning habits", color: "night" },
 		{ id: "persona", label: "Attendance personality", color: "lime" },
 		...(report?.semesterSpectator
 			? [{ id: "spectator", label: "Semester Spectator", color: "pink" }]
@@ -227,6 +263,7 @@ export default function WrappedStory({
 		orange: "#ff6a1f",
 		purple: "#c9b3ff",
 		pink: "#ff8ac9",
+		night: "#1d2552",
 	};
 
 	function go(next: number) {
@@ -897,6 +934,7 @@ export default function WrappedStory({
 					aria-hidden="true"
 				/>
 				{ready && last ? <Confetti key={`confetti-${slide}`} /> : null}
+				{ready && screen.id === "owl" ? <NightSky /> : null}
 				<header className="wr-header">
 					{ready ? (
 						<fieldset className="wr-progress" aria-label="Wrapped stories">

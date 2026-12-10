@@ -640,7 +640,8 @@
 	color: var(--wr-paper);
 	border-color: var(--wr-ink);
 }
-.wr-phone[data-color="ink"] .wr-nav-next {
+.wr-phone[data-color="ink"] .wr-nav-next,
+.wr-phone[data-color="night"] .wr-nav-next {
 	background: var(--wr-paper);
 	color: var(--wr-ink);
 	border-color: var(--wr-paper);
@@ -1204,5 +1205,112 @@
 	}
 	.wr-phone[data-scene="summary"] .wr-button {
 		padding: 8px 10px;
+	}
+}
+
+/* Sleepy Owl: the whole slide is a night sky. */
+.wr-phone[data-color="night"] {
+	background: #1d2552;
+	color: var(--wr-paper);
+}
+.wr-night {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: hidden;
+	pointer-events: none;
+}
+/* Content stays above the sky. */
+.wr-phone[data-color="night"] .wr-header,
+.wr-phone[data-color="night"] .wr-content,
+.wr-phone[data-color="night"] .wr-footer {
+	position: relative;
+	z-index: 1;
+}
+.wr-moon {
+	position: absolute;
+	bottom: 24%;
+	right: 20%;
+	width: 76px;
+	height: 76px;
+	border-radius: 50%;
+	/* The offset shadow is the visible crescent. */
+	box-shadow: 20px 13px 0 0 var(--wr-paper);
+	transform-origin: 75% 60%;
+	animation: wr-moon-rock 6s ease-in-out infinite;
+}
+.wr-twinkle {
+	position: absolute;
+	width: 9px;
+	height: 9px;
+	background: var(--wr-lime);
+	clip-path: polygon(
+		50% 0,
+		62% 38%,
+		100% 50%,
+		62% 62%,
+		50% 100%,
+		38% 62%,
+		0 50%,
+		38% 38%
+	);
+	animation: wr-twinkle 2.6s ease-in-out infinite;
+}
+.wr-cloud {
+	position: absolute;
+	bottom: 14%;
+	left: -40%;
+	width: 96px;
+	height: 24px;
+	border-radius: 999px;
+	background: var(--wr-paper);
+	opacity: 0.18;
+	animation: wr-drift 18s linear infinite;
+}
+.wr-cloud::before {
+	content: "";
+	position: absolute;
+	left: 20px;
+	bottom: 10px;
+	width: 42px;
+	height: 28px;
+	border-radius: 50%;
+	background: inherit;
+}
+.wr-cloud[data-slow="true"] {
+	bottom: auto;
+	top: 30%;
+	transform: scale(0.75);
+	animation-duration: 28s;
+	animation-delay: -12s;
+}
+@keyframes wr-moon-rock {
+	0%,
+	100% {
+		transform: rotate(-8deg);
+	}
+	50% {
+		transform: rotate(8deg);
+	}
+}
+@keyframes wr-twinkle {
+	0%,
+	100% {
+		opacity: 0.25;
+		transform: scale(0.6);
+	}
+	50% {
+		opacity: 1;
+		transform: scale(1.3) rotate(45deg);
+	}
+}
+@keyframes wr-drift {
+	to {
+		left: 120%;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.wrapped-dialog .wr-night * {
+		animation: none;
 	}
 }
