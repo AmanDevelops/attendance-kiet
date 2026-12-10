@@ -1,8 +1,13 @@
-import { PROXY_URL } from "../types/constants";
+import { LIVE_URL, PROXY_URL } from "../types/constants";
 import { formatAuthHeader } from "../types/utils";
 import { parseSharedWrapped, type SharedWrapped } from "./wrappedShare";
 
-const SHARE_ENDPOINT = `${PROXY_URL}/wrapped/shares`;
+// Share links live on our proxy, never on CyberVidya itself. Builds without
+// VITE_PROXY_URL (e.g. local dev) fall back to CyberVidya, so use the hosted
+// proxy there instead.
+const SHARE_BASE =
+	PROXY_URL === LIVE_URL ? "https://cybervidya.amanpal.tech" : PROXY_URL;
+const SHARE_ENDPOINT = `${SHARE_BASE}/wrapped/shares`;
 
 async function errorMessage(response: Response): Promise<string> {
 	try {
