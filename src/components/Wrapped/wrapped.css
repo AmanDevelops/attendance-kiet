@@ -558,6 +558,7 @@
 /* Attendance KIET button: 2px border, hard shadow, bold uppercase. */
 .wr-button {
 	--wr-edge: var(--wr-ink);
+	--wr-drop: var(--wr-ink);
 	border: 2px solid var(--wr-edge);
 	border-radius: 4px;
 	padding: 12px 16px;
@@ -568,7 +569,7 @@
 	text-transform: uppercase;
 	background: #fff;
 	color: var(--wr-ink);
-	box-shadow: 4px 4px 0 var(--wr-edge);
+	box-shadow: 4px 4px 0 var(--wr-drop);
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -579,18 +580,26 @@
 }
 .wr-button:hover:not(:disabled) {
 	transform: translate(-1px, -2px);
-	box-shadow: 5px 6px 0 var(--wr-edge);
+	box-shadow: 5px 6px 0 var(--wr-drop);
 }
 .wr-button:active:not(:disabled) {
 	transform: translate(3px, 3px);
-	box-shadow: 1px 1px 0 var(--wr-edge);
+	box-shadow: 1px 1px 0 var(--wr-drop);
 }
 .wr-button-primary {
 	background: var(--wr-lime);
 }
-/* On the black slides the edge flips to white, like the app's dark mode. */
+/* On the black slide: outlined like the app's dark mode, purple drop shadow. */
 .wr-phone[data-color="ink"] .wr-button {
 	--wr-edge: var(--wr-paper);
+	--wr-drop: var(--wr-purple);
+	background: var(--wr-ink);
+	color: var(--wr-paper);
+}
+.wr-phone[data-color="ink"] .wr-button-primary {
+	--wr-edge: var(--wr-lime);
+	background: var(--wr-lime);
+	color: var(--wr-ink);
 }
 .wr-share-link {
 	display: block;
