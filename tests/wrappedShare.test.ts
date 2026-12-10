@@ -105,5 +105,5 @@ test("cache entries from older versions are ignored and cleaned up", () => {
 	} as Storage;
 	assert.equal(readCachedWrapped("A1", 2026, 2), null);
 	writeCachedWrapped("A1", 2026, report, 0, 2);
-	assert.deepEqual([...store.keys()], ["wrapped-report:v3:A1:2026"]);
+	assert.deepEqual([...store.keys()], ["wrapped-report:v4:A1:2026"]);
 });

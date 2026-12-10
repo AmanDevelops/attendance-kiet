@@ -200,6 +200,9 @@ export default function WrappedStory({
 		{ id: "days", label: "Days bunked", color: "purple" },
 		{ id: "weeks", label: "Most and least active weeks", color: "purple" },
 		{ id: "hated", label: "Most hated class", color: "pink" },
+		...(report?.mostLoved
+			? [{ id: "loved", label: "Most favourite class", color: "lime" }]
+			: []),
 		{ id: "day", label: "Most active day", color: "orange" },
 		{ id: "owl", label: "Morning habits", color: "paper" },
 		{ id: "persona", label: "Attendance personality", color: "lime" },
@@ -464,7 +467,7 @@ export default function WrappedStory({
 						</div>
 						<p className="wr-description">
 							{report.adjusted
-								? "bhai ka redemption arc Andy Dufresne (Shawshank) se bhi powerful hai. 🔨"
+								? "bhai ka redemption arc Andy Dufresne se bhi powerful hai. 🔨"
 								: pickLine("adjustedNone", firstName)}
 						</p>
 						<span className="wr-chip" data-tone="adjusted">
@@ -598,6 +601,25 @@ export default function WrappedStory({
 						)}
 					</>
 				);
+			case "loved": {
+				const loved = report.mostLoved;
+				if (!loved) return null;
+				return (
+					<>
+						<h2 className="wr-title">Most Favourite Class</h2>
+						<p className="wr-subject" title={loved.name}>
+							{loved.name}
+						</p>
+						<div className="wr-number">
+							<Count value={loved.attended} />
+						</div>
+						<p className="wr-description">{pickLine("loved", firstName)}</p>
+						<p className="wr-note wr-push">
+							{(100 - loved.bunkRate).toFixed(1)}% showed up
+						</p>
+					</>
+				);
+			}
 			case "day":
 				return (
 					<>
@@ -660,6 +682,10 @@ export default function WrappedStory({
 								? `${report.earlyBunks}/${report.earlyClasses} early classes bunked.`
 								: "evidence? what evidence? 🗿"}
 						</p>
+						<div className="wr-alarm" aria-hidden="true">
+							<span className="wr-alarm-clock">⏰</span>
+							<span className="wr-alarm-btn">Snooze</span>
+						</div>
 					</>
 				);
 			case "persona":
@@ -756,9 +782,20 @@ export default function WrappedStory({
 									{day?.attended ? day.name : "—"}
 								</strong>
 							</div>
+							{report.mostLoved ? (
+								<div className="wr-tile" data-color="pink" data-wide="true">
+									<span className="wr-tile-label">Favourite class</span>
+									<strong className="wr-summary-name wr-tile-clip">
+										{report.mostLoved.name}
+									</strong>
+								</div>
+							) : null}
 						</div>
 						{failed ? (
-							<p className="wr-note">{failed} subjects couldn't load.</p>
+							<p className="wr-note">
+								{failed === 1 ? "1 subject" : `${failed} subjects`} didn't load
+								from CyberVidya.
+							</p>
 						) : null}
 						{failed ? (
 							<button type="button" className="wr-button" onClick={retry}>

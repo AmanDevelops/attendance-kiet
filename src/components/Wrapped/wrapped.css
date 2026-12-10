@@ -368,17 +368,13 @@
 	padding: 14px 16px;
 	border-radius: 8px;
 	box-shadow: 4px 4px 0 var(--wr-ink);
-	background: #ecfdf5;
+	background: var(--wr-lime);
 }
 .wr-week[data-muted="true"] {
-	background: #fff1f2;
+	background: var(--wr-pink);
 }
 .wr-week strong {
-	color: var(--wr-present);
 	font-variant-numeric: tabular-nums;
-}
-.wr-week[data-muted="true"] strong {
-	color: var(--wr-absent);
 }
 .wr-week h3 {
 	font-family: "Wrapped Archivo", system-ui, sans-serif;
@@ -547,6 +543,9 @@
 }
 .wr-tile[data-color="orange"] {
 	background: var(--wr-orange);
+}
+.wr-tile[data-color="pink"] {
+	background: var(--wr-pink);
 }
 .wr-tile-label {
 	display: block;
@@ -1119,4 +1118,71 @@
 		opacity: 0;
 		transform: translate(46px, -96px) rotate(14deg) scale(1.1);
 	}
+}
+
+/* Sleepy Owl: the alarm rings, the snooze button gets smashed, repeat. */
+.wr-alarm {
+	margin-block: auto;
+	align-self: center;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.wr-alarm-clock {
+	font-size: 54px;
+	line-height: 1;
+	animation: wr-ring 3s ease-in-out infinite;
+}
+.wr-alarm-btn {
+	font:
+		900 18px / 1 "Wrapped Archivo",
+		system-ui,
+		sans-serif;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	padding: 14px 20px;
+	background: #fff;
+	border: 2px solid var(--wr-ink);
+	border-radius: 8px;
+	box-shadow: 4px 4px 0 var(--wr-ink);
+	animation: wr-snooze-press 3s ease-in-out infinite;
+}
+@keyframes wr-ring {
+	0%,
+	8%,
+	16%,
+	24% {
+		transform: rotate(-14deg);
+	}
+	4%,
+	12%,
+	20%,
+	28% {
+		transform: rotate(14deg);
+	}
+	34%,
+	100% {
+		transform: rotate(0);
+	}
+}
+@keyframes wr-snooze-press {
+	0%,
+	30%,
+	44%,
+	100% {
+		transform: translate(0, 0);
+		box-shadow: 4px 4px 0 var(--wr-ink);
+	}
+	34%,
+	40% {
+		transform: translate(4px, 4px);
+		box-shadow: 0 0 0 var(--wr-ink);
+		background: var(--wr-lime);
+	}
+}
+.wr-tile .wr-tile-clip {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 22px;
 }

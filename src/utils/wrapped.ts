@@ -51,6 +51,8 @@ export interface WrappedReport extends WrappedCounts {
 	highest: WrappedCourse | undefined;
 	lowest: WrappedCourse | undefined;
 	mostHated: WrappedCourse | undefined;
+	/** Lowest bunk rate; undefined when it would just repeat mostHated. */
+	mostLoved: WrappedCourse | undefined;
 	atRiskCourses: WrappedCourse[];
 	semesterSpectator: boolean;
 	persona: WrappedPersona | null;
@@ -283,6 +285,10 @@ export function calculateWrapped(
 	const hated = [...courses].sort(
 		(a, b) => b.bunkRate - a.bunkRate || b.bunks - a.bunks || courseOrder(a, b),
 	);
+	const loved = [...courses].sort(
+		(a, b) =>
+			a.bunkRate - b.bunkRate || b.attended - a.attended || courseOrder(a, b),
+	);
 	const weeks = [...weekMap.values()].sort((a, b) =>
 		lexical(a.weekStart, b.weekStart),
 	);
@@ -334,6 +340,7 @@ export function calculateWrapped(
 			(a, b) => a.percent - b.percent || courseOrder(a, b),
 		)[0],
 		mostHated: hated[0],
+		mostLoved: loved[0] && loved[0] !== hated[0] ? loved[0] : undefined,
 		atRiskCourses,
 		semesterSpectator: atRiskCourses.length > 0,
 		persona: getWrappedPersona(totals.percent, totals.total),
@@ -341,7 +348,7 @@ export function calculateWrapped(
 		weeks,
 		weekdays,
 		mostActiveWeek: most[0],
-		leastActiveWeek: least[0],
+		leastActiveWeek: least.find((week) => week !== most[0]),
 		mostActiveDay: activeDays[0],
 		earlyClasses,
 		earlyBunks,

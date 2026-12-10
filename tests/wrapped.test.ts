@@ -319,3 +319,45 @@ test("short weeks don't count as most or least active", () => {
 	assert.equal(report.leastActiveWeek?.weekStart, "2026-08-24");
 	assert.equal(report.mostActiveWeek?.weekStart, "2026-08-17");
 });
+
+test("favourite class is the lowest bunk rate and never repeats the hated one", () => {
+	const two = calculateWrapped(
+		[
+			subject("Maths", [
+				row("2026-03-02", "PRESENT"),
+				row("2026-03-03", "PRESENT"),
+				row("2026-03-04", "PRESENT"),
+			]),
+			subject("Physics", [
+				row("2026-03-02", "ABSENT"),
+				row("2026-03-03", "PRESENT"),
+				row("2026-03-04", "ABSENT"),
+			]),
+		],
+		2026,
+		"2026-03-10",
+	);
+	assert.equal(two.mostHated?.name, "Physics");
+	assert.equal(two.mostLoved?.name, "Maths");
+	const one = calculateWrapped(
+		[subject("Only", [row("2026-03-02", "PRESENT")])],
+		2026,
+		"2026-03-10",
+	);
+	assert.equal(one.mostLoved, undefined);
+});
+
+test("least active week is never the same week as most active", () => {
+	const report = calculateWrapped(
+		[
+			subject("Math", [
+				row("2026-03-02", "PRESENT"),
+				row("2026-03-03", "ABSENT"),
+			]),
+		],
+		2026,
+		"2026-03-10",
+	);
+	assert.equal(report.mostActiveWeek?.weekStart, "2026-03-02");
+	assert.equal(report.leastActiveWeek, undefined);
+});

@@ -25,6 +25,11 @@ export const WRAPPED_LINES = {
 		"Mogambo khush hua. 😈",
 	],
 	bunksNone: ["bunk? never heard of her. 💅", "sabse bada khiladi. 🏆"],
+	loved: [
+		"iss class ke liye toh alarm bhi time pe bajta hai. ⏰",
+		"red flag nahi, green flag subject. 💚",
+		"teacher ka favourite student? nahi, subject ka. 🫶",
+	],
 	days: [
 		"kuch toh gadbad hai, Daya. 🕵️",
 		"tareekh pe tareekh, tareekh pe tareekh. ⚖️",

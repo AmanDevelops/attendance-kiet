@@ -12,6 +12,7 @@ test("each story has a separate bundled soundtrack", () => {
 		"days",
 		"weeks",
 		"hated",
+		"loved",
 		"day",
 		"owl",
 		"persona",

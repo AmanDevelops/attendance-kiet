@@ -54,15 +54,6 @@
 		"changes": "Starts on the build-up before “Baby, ride me to the darkness of the night”; loudness normalized and faded."
 	},
 	{
-		"slide": "hated",
-		"title": "Mood",
-		"artist": "24kGoldn feat. iann dior",
-		"source": "https://www.youtube.com/watch?v=2fvw0TkENHM",
-		"excerptStart": 9.6,
-		"excerptSeconds": 11.25,
-		"changes": "From “Why you always in a mood” to “Everything look better with a view”; loudness normalized and faded."
-	},
-	{
 		"slide": "persona",
 		"title": "Highway to Hell",
 		"artist": "AC/DC",
@@ -97,5 +88,22 @@
 		"excerptStart": 10.7,
 		"excerptSeconds": 25.8,
 		"changes": "From “Human beings in a mob” to “No church in the wild”; loudness normalized and faded."
+	},
+	{
+		"slide": "hated",
+		"title": "We Don't Talk Anymore",
+		"artist": "Charlie Puth feat. Selena Gomez",
+		"source": "https://www.youtube.com/watch?v=3AtDnEC4zak",
+		"excerptStart": 3.0,
+		"excerptSeconds": 19.3,
+		"changes": "Opening chorus; loudness normalized and faded."
+	},
+	{
+		"slide": "loved",
+		"title": "I Think They Call This Love (Cover)",
+		"source": "https://www.youtube.com/watch?v=CnEqrgMlWLQ",
+		"excerptStart": 53.0,
+		"excerptSeconds": 26,
+		"changes": "From “I think they call this love” through “every night, every day”; loudness normalized and faded."
 	}
 ]
