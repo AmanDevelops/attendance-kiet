@@ -1,16 +1,51 @@
-import Cookies from "js-cookie";
+import axios from "axios";
 import { Calendar, LogOut, Palmtree, User, Wand2 } from "lucide-react";
 import { useState } from "react";
 import { useAppContext } from "../../contexts/AppContext";
-import { AUTH_COOKIE_NAME } from "../../types/constants";
 import { clearAuthCookies } from "../../utils/jwt";
-import { exportSemesterICS } from "../CalendarExport";
+import { CalendarExportError, exportSemesterICS } from "../CalendarExport";
 
 interface ProfileProps {
 	setShowProjection: React.Dispatch<React.SetStateAction<number>>;
 	showProjection: number;
 	setShowHolidayPlanner: React.Dispatch<React.SetStateAction<number>>;
 	showHolidayPlanner: number;
+}
+
+function getCalendarExportErrorMessage(err: unknown): string {
+	if (err instanceof CalendarExportError) {
+		return err.message;
+	}
+
+	if (axios.isAxiosError(err)) {
+		if (
+			err.code === "ECONNABORTED" ||
+			err.code === "ETIMEDOUT" ||
+			err.response?.status === 408
+		) {
+			return "The request timed out. Please try again.";
+		}
+
+		if (!err.response) {
+			if (typeof navigator !== "undefined" && !navigator.onLine) {
+				return "Please check your internet connection and try again.";
+			}
+			return "Unable to connect to CyberVidya. Please try again.";
+		}
+
+		const status = err.response.status;
+		if (status === 401) {
+			return "Your session has expired. Please log in again.";
+		}
+		if (status === 403) {
+			return "You do not have permission to access this schedule.";
+		}
+		if (status >= 500 && status <= 599) {
+			return "CyberVidya is temporarily unavailable. Please try again later.";
+		}
+	}
+
+	return "Failed to export calendar. Please try again later.";
 }
 
 export default function Profile({
@@ -34,22 +69,25 @@ export default function Profile({
 	if (!attendanceData) return null;
 
 	async function handleCalendarExport() {
-		const token = Cookies.get(AUTH_COOKIE_NAME);
-
-		if (!token) {
-			console.error("Missing token");
-			setCalendarError("Authentication failed. Please login again.");
-			return;
-		}
-
 		setCalendarLoading(true);
 		setCalendarError("");
 
 		try {
 			await exportSemesterICS();
 		} catch (err: unknown) {
-			console.error(err);
-			setCalendarError("Failed to export calendar. Please try again later.");
+			if (axios.isAxiosError(err)) {
+				console.error("Calendar export failed:", {
+					code: err.code,
+					status: err.response?.status,
+					message: err.message,
+				});
+			} else {
+				console.error(
+					"Calendar export failed:",
+					err instanceof Error ? err.message : "Unknown error",
+				);
+			}
+			setCalendarError(getCalendarExportErrorMessage(err));
 		} finally {
 			setCalendarLoading(false);
 		}
