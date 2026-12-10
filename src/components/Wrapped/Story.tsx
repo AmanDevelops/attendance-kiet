@@ -385,7 +385,7 @@ export default function WrappedStory({
 			const title = `${firstName}'s ${year} Attendance Wrapped`;
 			if (navigator.share) {
 				try {
-					await navigator.share({ title, text: `${title} 👀`, url });
+					await navigator.share({ title, url });
 					setShareState({ status: "shared", url, copied: false });
 					return;
 				} catch (reason) {
