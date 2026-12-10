@@ -855,11 +855,6 @@ export default function WrappedStory({
 											? "Image saved"
 											: "Copy image"}
 								</button>
-								{failed ? (
-									<button type="button" className="wr-button" onClick={retry}>
-										<RotateCcw size={16} /> Retry
-									</button>
-								) : null}
 							</div>
 						)}
 						{imageState === "error" ? (
