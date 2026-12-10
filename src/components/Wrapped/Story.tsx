@@ -358,18 +358,23 @@ export default function WrappedStory({
 					}
 				}
 			}
-			const copied = await navigator.clipboard
-				.writeText(url)
-				.then(() => true)
-				.catch(() => false);
+			// Clipboard and share sheet only exist on https pages; without them
+			// the link is still shown for copying by hand.
+			const copied = navigator.clipboard
+				? await navigator.clipboard
+						.writeText(url)
+						.then(() => true)
+						.catch(() => false)
+				: false;
 			setShareState({ status: "shared", url, copied });
 		} catch (reason) {
+			// Server messages are user-facing; never show raw script errors.
 			setShareState({
 				status: "error",
 				message:
-					reason instanceof Error
+					reason instanceof Error && !(reason instanceof TypeError)
 						? reason.message
-						: "Couldn't share right now.",
+						: "Couldn't share right now. Try again.",
 			});
 		}
 	}

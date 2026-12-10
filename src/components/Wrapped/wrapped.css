@@ -530,7 +530,6 @@
 		system-ui,
 		sans-serif;
 	letter-spacing: -0.06em;
-	overflow-wrap: anywhere;
 }
 .wr-tile[data-wide="true"] {
 	grid-column: 1 / -1;
@@ -1158,6 +1157,7 @@
 	font-size: clamp(15px, 2.2vh, 18px);
 	line-height: 1.15;
 	letter-spacing: -0.03em;
+	overflow-wrap: anywhere;
 }
 
 /* Last slide must fit without scrolling, even on small phones. */
@@ -1172,7 +1172,8 @@
 	padding: clamp(8px, 1.4vh, 13px) 12px;
 }
 .wr-phone[data-scene="summary"] .wr-tile strong {
-	font-size: clamp(22px, 3.6vh, 30px);
+	/* 7cqi keeps "Wednesday" on one line in a half-width tile. */
+	font-size: min(clamp(22px, 3.6vh, 30px), 6.4cqi);
 }
 .wr-phone[data-scene="summary"] .wr-button {
 	padding: clamp(9px, 1.5vh, 12px) 12px;
