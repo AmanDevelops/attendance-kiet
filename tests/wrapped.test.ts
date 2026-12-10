@@ -295,3 +295,27 @@ test("bunked days count unique dates across subjects and distinguish full from p
 	assert.equal(empty.bunkedDays, 0);
 	assert.equal(empty.fullBunkDays, 0);
 });
+
+test("short weeks don't count as most or least active", () => {
+	const week = (start: number, present: number, total: number) =>
+		Array.from({ length: total }, (_, i) =>
+			row(
+				`2026-08-${String(start + (i % 5)).padStart(2, "0")}`,
+				i < present ? "PRESENT" : "ABSENT",
+			),
+		);
+	const report = calculateWrapped(
+		[
+			subject("Math", [
+				...week(3, 0, 2), // 3–9 Aug: only 2 classes, all missed
+				...week(10, 8, 10),
+				...week(17, 9, 10),
+				...week(24, 6, 10),
+			]),
+		],
+		2026,
+		"2026-08-31",
+	);
+	assert.equal(report.leastActiveWeek?.weekStart, "2026-08-24");
+	assert.equal(report.mostActiveWeek?.weekStart, "2026-08-17");
+});

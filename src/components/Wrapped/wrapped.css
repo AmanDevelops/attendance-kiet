@@ -368,10 +368,10 @@
 	padding: 14px 16px;
 	border-radius: 8px;
 	box-shadow: 4px 4px 0 var(--wr-ink);
+	background: #ecfdf5;
 }
 .wr-week[data-muted="true"] {
-	background: #f3f4f6;
-	color: #4b5563;
+	background: #fff1f2;
 }
 .wr-week strong {
 	color: var(--wr-present);
@@ -429,9 +429,9 @@
 	margin-top: 8px;
 }
 .wr-word {
-	font-size: clamp(45px, 8vh, 65px);
+	/* Fits "Wednesday" on one line at any card width. */
+	font-size: min(clamp(36px, 6vh, 52px), 13cqi);
 	line-height: 1;
-	overflow-wrap: anywhere;
 }
 .wr-subject {
 	font-family: "Wrapped Archivo", system-ui, sans-serif;
@@ -1053,5 +1053,70 @@
 @media (prefers-reduced-motion: reduce) {
 	.wrapped-dialog .wr-confetti {
 		display: none;
+	}
+}
+
+/* Sleepy Owl: the meme breathes slowly and z's drift up from the bed. */
+.wr-snooze {
+	position: relative;
+	align-self: center;
+	width: min(100%, 270px);
+}
+.wr-snooze .wr-meme {
+	width: 100%;
+}
+.wr-snooze .wr-meme img {
+	transform-origin: 50% 100%;
+	animation: wr-breathe 3.6s ease-in-out 700ms infinite;
+}
+.wr-zzz {
+	position: absolute;
+	top: 46%;
+	right: 22%;
+	pointer-events: none;
+}
+.wr-zzz i {
+	position: absolute;
+	right: 0;
+	top: 0;
+	font:
+		900 26px / 1 "Wrapped Archivo",
+		system-ui,
+		sans-serif;
+	font-style: normal;
+	color: var(--wr-paper);
+	-webkit-text-stroke: 2px var(--wr-ink);
+	paint-order: stroke fill;
+	opacity: 0;
+	animation: wr-zzz 3.6s ease-out infinite;
+}
+.wr-zzz i:nth-child(2) {
+	font-size: 34px;
+	animation-delay: 1.2s;
+}
+.wr-zzz i:nth-child(3) {
+	font-size: 44px;
+	animation-delay: 2.4s;
+}
+@keyframes wr-breathe {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+	50% {
+		transform: scale(1.025, 1.04);
+	}
+}
+@keyframes wr-zzz {
+	0% {
+		opacity: 0;
+		transform: translate(0, 0) rotate(-12deg) scale(0.6);
+	}
+	20% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+		transform: translate(46px, -96px) rotate(14deg) scale(1.1);
 	}
 }

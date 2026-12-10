@@ -10,11 +10,6 @@ Original: user-provided WhatsApp audio (not shipped)
 Excerpt: 1:47.55–2:03.55, chorus entrance.
 Changes: excerpted, loudness normalized, short fades, MP3 re-encoding.
 
-Drum and Bass Vibes — Lily J
-Slide: owl
-Download: https://assets.mixkit.co/music/719/719.mp3
-Changes: Excerpted to an energetic section, loudness normalized, short fades, and MP3 re-encoding.
-
 Sleepy Owl / Sleeping Baddie: audio supplied by the project owner.
 Re-encoded as sleepy-owl.mp3.
 Only used on the qualifying sleepy-badge slide.

@@ -22,23 +22,40 @@ export default function Music({ track }: { track: WrappedSoundtrack | null }) {
 		player.src = source;
 		player.volume = 0.3;
 		setError("");
-		if (enabled.current) {
+		// Music is on by default. Browsers block sound until the visitor
+		// interacts (e.g. a friend opening a shared link), so start it on
+		// their first tap or key press instead of switching it off.
+		const start = () => {
+			if (!enabled.current) return;
 			void player
 				.play()
 				.then(() => {
-					if (active) setPlaying(true);
+					if (active) {
+						setPlaying(true);
+						setError("");
+					}
 				})
 				.catch(() => {
-					if (active) {
-						enabled.current = false;
-						setPlaying(false);
-						setError("Tap to play audio.");
-					}
+					if (active) setError("Tap anywhere for sound.");
 				});
-		}
+		};
+		const stopListening = () => {
+			document.removeEventListener("pointerdown", unlock);
+			document.removeEventListener("keydown", unlock);
+		};
+		// The music button handles its own taps (see toggle).
+		const unlock = (event: Event) => {
+			if ((event.target as Element | null)?.closest?.(".wr-music")) return;
+			stopListening();
+			start();
+		};
+		start();
+		document.addEventListener("pointerdown", unlock);
+		document.addEventListener("keydown", unlock);
 		return () => {
 			active = false;
 			player.pause();
+			stopListening();
 		};
 	}, [source]);
 
@@ -61,7 +78,7 @@ export default function Music({ track }: { track: WrappedSoundtrack | null }) {
 	async function toggle() {
 		const player = audio.current;
 		if (!player) return;
-		if (enabled.current) {
+		if (enabled.current && !player.paused) {
 			enabled.current = false;
 			player.pause();
 			setPlaying(false);

@@ -286,13 +286,18 @@ export function calculateWrapped(
 	const weeks = [...weekMap.values()].sort((a, b) =>
 		lexical(a.weekStart, b.weekStart),
 	);
-	const most = [...weeks].sort(
+	// Short weeks (semester start, holidays) would always win "least active",
+	// so rank only weeks with at least half the classes of a typical week.
+	const weekSizes = weeks.map((week) => week.total).sort((x, y) => x - y);
+	const typical = weekSizes[Math.floor(weekSizes.length / 2)] ?? 0;
+	const fullWeeks = weeks.filter((week) => week.total * 2 >= typical);
+	const most = [...fullWeeks].sort(
 		(a, b) =>
 			b.attended - a.attended ||
 			b.percent - a.percent ||
 			lexical(a.weekStart, b.weekStart),
 	);
-	const least = [...weeks].sort(
+	const least = [...fullWeeks].sort(
 		(a, b) =>
 			a.attended - b.attended ||
 			a.percent - b.percent ||

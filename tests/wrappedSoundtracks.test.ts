@@ -19,7 +19,7 @@ test("each story has a separate bundled soundtrack", () => {
 		"summary",
 	];
 	const sources = scenes.map((scene) => {
-		const track = getWrappedSoundtrack(scene, false);
+		const track = getWrappedSoundtrack(scene);
 		assert.ok(track);
 		assert.ok(
 			readFileSync(new URL(`../public${track.src}`, import.meta.url)).length >
@@ -30,33 +30,29 @@ test("each story has a separate bundled soundtrack", () => {
 	assert.equal(new Set(sources).size, scenes.length);
 });
 
-test("user-supplied meme audio is exclusive to a qualifying sleepy slide", () => {
+test("Sleepy Owl slide always plays the supplied sleepy-owl clip", () => {
 	assert.equal(
-		getWrappedSoundtrack("owl", true)?.src,
+		getWrappedSoundtrack("owl")?.src,
 		"/wrapped-assets/sleepy-owl.mp3",
 	);
-	assert.equal(getWrappedSoundtrack("owl", true)?.title, "Sleepy Owl");
+	assert.equal(getWrappedSoundtrack("owl")?.title, "Sleepy Owl");
 	assert.notEqual(
-		getWrappedSoundtrack("owl", false)?.src,
+		getWrappedSoundtrack("attendance")?.src,
 		"/wrapped-assets/sleepy-owl.mp3",
 	);
-	assert.notEqual(
-		getWrappedSoundtrack("attendance", true)?.src,
-		"/wrapped-assets/sleepy-owl.mp3",
-	);
-	assert.equal(getWrappedSoundtrack("missing-scene", true), null);
+	assert.equal(getWrappedSoundtrack("missing-scene"), null);
 });
 
 test("adjusted slide uses its supplied song", () => {
-	const track = getWrappedSoundtrack("adjusted", false);
+	const track = getWrappedSoundtrack("adjusted");
 	assert.equal(track?.title, "Sadda Haq");
 	assert.equal(track?.src, "/wrapped-assets/adjusted.mp3");
 });
 
 test("intro and attendance slides use the requested songs", () => {
-	assert.equal(getWrappedSoundtrack("intro", false)?.title, "Gentleman — PSY");
+	assert.equal(getWrappedSoundtrack("intro")?.title, "Gentleman — PSY");
 	assert.equal(
-		getWrappedSoundtrack("attendance", false)?.title,
+		getWrappedSoundtrack("attendance")?.title,
 		"Flower In A Hurricane — Justice",
 	);
 });

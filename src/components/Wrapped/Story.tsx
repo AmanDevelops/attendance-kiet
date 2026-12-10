@@ -407,7 +407,7 @@ export default function WrappedStory({
 								{firstName}, your attendance receipts just dropped.
 							</h2>
 							<p className="wr-description">
-								swipe on. we counted every bunk so your parents don't have to.
+								swipe on. we counted every bunk so you don't have to.
 							</p>
 						</div>
 						<p className="wr-note">
@@ -425,9 +425,11 @@ export default function WrappedStory({
 						<p className="wr-description">
 							{report.percent >= 90
 								? pickLine("attendanceHigh", firstName)
-								: report.percent >= 75
-									? pickLine("attendanceMid", firstName)
-									: pickLine("attendanceLow", firstName)}
+								: report.percent >= 80 && report.percent < 85
+									? "“bhai proxy laga de” worked too well. 🤝"
+									: report.percent >= 75
+										? pickLine("attendanceMid", firstName)
+										: pickLine("attendanceLow", firstName)}
 						</p>
 						<Blocks filled={report.present} total={report.total} />
 						<div className="wr-breakdown">
@@ -462,7 +464,7 @@ export default function WrappedStory({
 						</div>
 						<p className="wr-description">
 							{report.adjusted
-								? `medical certificate ne semester solo carry kar diya bhai. 💀`
+								? "bhai ka redemption arc Andy Dufresne (Shawshank) se bhi powerful hai. 🔨"
 								: pickLine("adjustedNone", firstName)}
 						</p>
 						<span className="wr-chip" data-tone="adjusted">
@@ -603,7 +605,7 @@ export default function WrappedStory({
 						<p className="wr-word">{day?.attended ? day.name : "404"}</p>
 						<p className="wr-description">
 							{day?.attended
-								? `${day.attended} classes. ${day.name} pe tu full main character mode mein hota hai. ✨`
+								? `${day.attended} classes. ${day.name} pe tum full main character mode mein hote ho. ✨`
 								: `bhai is a campus urban legend. nobody’s seen them. 💀`}
 						</p>
 						<div
@@ -637,15 +639,22 @@ export default function WrappedStory({
 						<h2 className="wr-persona-name">
 							{report.sleepyOwl ? "Sleepy Owl" : "Sleepy Owl?"}
 						</h2>
-						<Meme
-							file="sleepy-owl"
-							alt="A sleep-deprived character in bed staring at an 11 AM alarm clock"
-							caption={
-								report.sleepyOwl
-									? pickLine("owlSleepy", firstName)
-									: pickLine("owlAwake", firstName)
-							}
-						/>
+						<div className="wr-snooze">
+							<Meme
+								file="sleepy-owl"
+								alt="A sleep-deprived character in bed staring at an 11 AM alarm clock"
+								caption={
+									report.sleepyOwl
+										? pickLine("owlSleepy", firstName)
+										: pickLine("owlAwake", firstName)
+								}
+							/>
+							<span className="wr-zzz" aria-hidden="true">
+								<i>z</i>
+								<i>z</i>
+								<i>Z</i>
+							</span>
+						</div>
 						<p className="wr-description">
 							{report.earlyClasses
 								? `${report.earlyBunks}/${report.earlyClasses} early classes bunked.`
@@ -852,11 +861,7 @@ export default function WrappedStory({
 						</fieldset>
 					) : null}
 					<div className="wr-topline">
-						<Music
-							track={
-								ready ? getWrappedSoundtrack(screen.id, report.sleepyOwl) : null
-							}
-						/>
+						<Music track={ready ? getWrappedSoundtrack(screen.id) : null} />
 						<div className="wr-tools">
 							{ready ? (
 								<button
