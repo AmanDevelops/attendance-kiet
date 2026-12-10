@@ -790,8 +790,8 @@ export default function WrappedStory({
 						{failed ? (
 							<p className="wr-note">
 								{failed === 1
-									? "1 subject didn't load from CyberVidya, so it isn't counted."
-									: `${failed} subjects didn't load from CyberVidya, so they aren't counted.`}
+									? "1 subject didn't load from CyberVidya, so it isn't counted. itna hated tha ki CyberVidya ne bhi bunk maar diya. 💀"
+									: `${failed} subjects didn't load from CyberVidya, so they aren't counted. itne hated the ki CyberVidya ne bhi bunk maar diya. 💀`}
 							</p>
 						) : null}
 						{failed ? (
