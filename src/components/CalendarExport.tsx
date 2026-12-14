@@ -22,9 +22,20 @@ export interface ScheduleResponse {
 	message: string;
 }
 
+export class CalendarExportError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = "CalendarExportError";
+	}
+}
+
 export async function exportSemesterICS() {
 	const token = Cookies.get(AUTH_COOKIE_NAME);
-	if (!token) throw new Error("Authentication token not found");
+	if (!token) {
+		throw new CalendarExportError(
+			"Your session has expired. Please log in again.",
+		);
+	}
 
 	const today = new Date();
 	const oneYearLater = new Date();
@@ -33,7 +44,7 @@ export async function exportSemesterICS() {
 	const allSchedule = await fetchSchedule(token, today, oneYearLater);
 
 	if (!allSchedule.length) {
-		throw new Error("No schedule data found.");
+		throw new CalendarExportError("No scheduled classes found.");
 	}
 
 	const ics = generateICS(allSchedule);
@@ -45,22 +56,22 @@ async function fetchSchedule(
 	start: Date,
 	end: Date,
 ): Promise<ScheduleEntry[]> {
-	try {
-		const res = await axios.get<ScheduleResponse>(
-			`${getBaseUrl()}/api/student/schedule/class`,
-			{
-				params: {
-					weekStartDate: formatDate(start),
-					weekEndDate: formatDate(end),
-				},
-				headers: { Authorization: formatAuthHeader(token) },
+	const res = await axios.get<ScheduleResponse>(
+		`${getBaseUrl()}/api/student/schedule/class`,
+		{
+			params: {
+				weekStartDate: formatDate(start),
+				weekEndDate: formatDate(end),
 			},
-		);
-		return removeDuplicates(res.data.data ?? []);
-	} catch (err) {
-		console.error("Failed to fetch schedule:", err);
-		return [];
+			headers: { Authorization: formatAuthHeader(token) },
+			timeout: 15000,
+		},
+	);
+	const scheduleData = res.data?.data;
+	if (!Array.isArray(scheduleData)) {
+		throw new Error("Malformed schedule response");
 	}
+	return removeDuplicates(scheduleData);
 }
 
 function formatDate(date: Date) {
