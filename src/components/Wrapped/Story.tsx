@@ -19,9 +19,7 @@ import {
 } from "react";
 import type { WrappedReport } from "../../utils/wrapped";
 import { personaName, personaRoast, pickLine } from "../../utils/wrappedCopy";
-import { getWrappedSoundtrack } from "../../utils/wrappedSoundtracks";
 import Credits from "./Credits";
-import Music from "./Music";
 import { copyRecapImage } from "./recapImage";
 
 interface Props {
@@ -708,15 +706,9 @@ export default function WrappedStory({
 							{report.sleepyOwl ? "Sleepy Owl" : "Sleepy Owl?"}
 						</h2>
 						<div className="wr-snooze">
-							<Meme
-								file="sleepy-owl"
-								alt="A sleep-deprived character in bed staring at an 11 AM alarm clock"
-								caption={
-									report.sleepyOwl
-										? pickLine("owlSleepy", firstName)
-										: pickLine("owlAwake", firstName)
-								}
-							/>
+							<div className="wr-ticket" aria-hidden="true">
+								{report.sleepyOwl ? "SNOOZED" : "AWAKE"}
+							</div>
 							<span className="wr-zzz" aria-hidden="true">
 								<i>z</i>
 								<i>z</i>
@@ -724,6 +716,11 @@ export default function WrappedStory({
 							</span>
 						</div>
 						<p className="wr-description">
+							{report.sleepyOwl
+								? pickLine("owlSleepy", firstName)
+								: pickLine("owlAwake", firstName)}
+						</p>
+						<p className="wr-note wr-push">
 							{report.earlyClasses
 								? `${report.earlyBunks}/${report.earlyClasses} early classes bunked.`
 								: "evidence? what evidence? 🗿"}
@@ -735,17 +732,13 @@ export default function WrappedStory({
 					<>
 						<h2 className="wr-persona-name">{personaLabel}</h2>
 						{persona?.title === "Caveman" ? (
-							<Meme
-								file="caveman"
-								alt="A caveman beside people in suits"
-								caption={`taking classes in 2026. bro is the fossil. 🗿`}
-							/>
+							<p className="wr-description">
+								taking classes in 2026. bro is the fossil. 🗿
+							</p>
 						) : persona?.title === "Attendance Trooper" ? (
-							<Meme
-								file="attendance-trooper"
-								alt="A uniformed trooper"
-								caption="HOD’s strongest soldier reporting for unpaid duty. 🫡"
-							/>
+							<p className="wr-description">
+								HOD’s strongest soldier reporting for unpaid duty. 🫡
+							</p>
 						) : persona?.title === "Semester Survivor" ? (
 							<Meme
 								file="borderline-head"
@@ -774,11 +767,9 @@ export default function WrappedStory({
 				return (
 					<>
 						<h2 className="wr-persona-name">Semester Spectator</h2>
-						<Meme
-							file="semester-spectator"
-							alt="A pleading smiley holding out a plate"
-							caption="sir bas 5% de do, EMI pe chuka dunga 🙏"
-						/>
+						<p className="wr-description">
+							sir bas 5% de do, EMI pe chuka dunga 🙏
+						</p>
 						<p className="wr-description">
 							{report.atRiskCourses.length} subject
 							{report.atRiskCourses.length === 1 ? "" : "s"} below 75% —{" "}
@@ -951,7 +942,6 @@ export default function WrappedStory({
 						</fieldset>
 					) : null}
 					<div className="wr-topline">
-						<Music track={ready ? getWrappedSoundtrack(screen.id) : null} />
 						<div className="wr-tools">
 							{ready ? (
 								<button

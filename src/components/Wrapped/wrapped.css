@@ -121,7 +121,7 @@
 .wr-topline {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
+	justify-content: flex-end;
 	padding-top: 9px;
 	gap: 8px;
 }
@@ -818,55 +818,11 @@
 		clip-path: circle(150% at 0 0);
 	}
 }
-.wr-music {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-	position: relative;
-}
-.wr-music select {
-	appearance: none;
-	border: 0;
-	background: transparent;
-	color: inherit;
-	font:
-		11px ui-monospace,
-		monospace;
-	padding: 5px;
-	cursor: pointer;
-	max-width: 70px;
-}
-.wr-music option {
-	color: #0b0b0b;
-	background: #f6f4ee;
-}
-.wr-audio-error {
-	position: absolute;
-	top: 34px;
-	left: 0;
-	width: 180px;
-	border-radius: 6px;
-	padding: 8px;
-	background: #0b0b0b;
-	color: #f6f4ee;
-	font-size: 11px;
-	z-index: 5;
-}
 @media (prefers-reduced-motion: reduce) {
 	.wrapped-dialog .wr-color-wipe {
 		animation: none;
 		clip-path: none;
 	}
-}
-
-.wr-music-name {
-	font:
-		11px ui-monospace,
-		monospace;
-	max-width: 115px;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
 /* Quiet paper grain and oversized shapes keep the cards closer to a poster. */
@@ -896,7 +852,6 @@
 .wr-phone[data-scene="summary"] .wr-color-wipe::after {
 	display: none;
 }
-.wr-phone[data-scene="owl"] .wr-meme img,
 .wr-phone[data-scene="persona"] .wr-meme img {
 	object-fit: cover;
 	object-position: 50% 45%;
@@ -906,14 +861,6 @@
 }
 .wr-number {
 	letter-spacing: -0.075em;
-}
-.wr-music-name {
-	text-decoration: none;
-	opacity: 0.65;
-}
-.wr-music-name:hover {
-	opacity: 1;
-	text-decoration: underline;
 }
 
 .wr-footer {
@@ -1083,23 +1030,21 @@
 	}
 }
 
-/* Sleepy Owl: the meme breathes slowly and z's drift up from the bed. */
+/* Sleepy Owl: the badge breathes slowly and z's drift up. */
 .wr-snooze {
 	position: relative;
 	align-self: center;
 	width: min(100%, 270px);
 }
-.wr-snooze .wr-meme {
+.wr-snooze .wr-ticket {
 	width: 100%;
-}
-.wr-snooze .wr-meme img {
 	transform-origin: 50% 100%;
 	animation: wr-breathe 3.6s ease-in-out 700ms infinite;
 }
 .wr-zzz {
 	position: absolute;
-	top: 46%;
-	right: 22%;
+	top: 10%;
+	right: 10%;
 	pointer-events: none;
 }
 .wr-zzz i {
