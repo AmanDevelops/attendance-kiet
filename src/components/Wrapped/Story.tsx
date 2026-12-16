@@ -19,7 +19,9 @@ import {
 } from "react";
 import type { WrappedReport } from "../../utils/wrapped";
 import { personaName, personaRoast, pickLine } from "../../utils/wrappedCopy";
+import { getWrappedSoundtrack } from "../../utils/wrappedSoundtracks";
 import Credits from "./Credits";
+import Music from "./Music";
 import { copyRecapImage } from "./recapImage";
 
 interface Props {
@@ -942,6 +944,7 @@ export default function WrappedStory({
 						</fieldset>
 					) : null}
 					<div className="wr-topline">
+						<Music track={ready ? getWrappedSoundtrack(screen.id) : null} />
 						<div className="wr-tools">
 							{ready ? (
 								<button

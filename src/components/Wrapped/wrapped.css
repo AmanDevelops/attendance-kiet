@@ -121,7 +121,7 @@
 .wr-topline {
 	display: flex;
 	align-items: center;
-	justify-content: flex-end;
+	justify-content: space-between;
 	padding-top: 9px;
 	gap: 8px;
 }
@@ -817,6 +817,39 @@
 	to {
 		clip-path: circle(150% at 0 0);
 	}
+}
+.wr-music {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	position: relative;
+}
+.wr-audio-error {
+	position: absolute;
+	top: 34px;
+	left: 0;
+	width: 180px;
+	border-radius: 6px;
+	padding: 8px;
+	background: #0b0b0b;
+	color: #f6f4ee;
+	font-size: 11px;
+	z-index: 5;
+}
+.wr-music-name {
+	font:
+		11px ui-monospace,
+		monospace;
+	max-width: 135px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	text-decoration: none;
+	opacity: 0.7;
+}
+.wr-music-name:hover {
+	opacity: 1;
+	text-decoration: underline;
 }
 @media (prefers-reduced-motion: reduce) {
 	.wrapped-dialog .wr-color-wipe {

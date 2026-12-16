@@ -1,5 +1,63 @@
 ATTENDANCE KIET WRAPPED — ASSET CREDITS
 
+Music: Creative Commons Attribution 4.0 International (CC BY 4.0)
+License: http://creativecommons.org/licenses/by/4.0/
+Source catalog: https://incompetech.com/music/royalty-free/
+Excerpt metadata: audio-sources.json
+Changes: each track was trimmed on MPEG frame boundaries from 0:00 to a 16–26s clip for story-slide looping, and original embedded cover art/tags were replaced with minimal CC BY 4.0 attribution tags.
+
+"Voxel Revolution" Kevin MacLeod (incompetech.com) — slide: intro (24.01s excerpt from 0:00, ISRC: USUAN2000025)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"C-Funk" Kevin MacLeod (incompetech.com) — slide: attendance (15.99s excerpt from 0:00, ISRC: USUAN1100001)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Exhilarate" Kevin MacLeod (incompetech.com) — slide: adjusted (15.99s excerpt from 0:00, ISRC: USUAN1300028)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Carefree" Kevin MacLeod (incompetech.com) — slide: bunks (18.0s excerpt from 0:00, ISRC: USUAN1400037)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Naraina" Kevin MacLeod (incompetech.com) — slide: days (18.0s excerpt from 0:00, ISRC: USUAN1400053)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Ethernight Club" Kevin MacLeod (incompetech.com) — slide: weeks (22.0s excerpt from 0:00, ISRC: USUAN2100002)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Past Sadness" Kevin MacLeod (incompetech.com) — slide: hated (15.99s excerpt from 0:00, ISRC: USUAN1900007)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"What Is Love" Kevin MacLeod (incompetech.com) — slide: loved (18.0s excerpt from 0:00, ISRC: USUAN1500067)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Nonstop" Kevin MacLeod (incompetech.com) — slide: day (18.0s excerpt from 0:00, ISRC: USUAN1600042)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Late Night Radio" Kevin MacLeod (incompetech.com) — slide: owl (24.01s excerpt from 0:00, ISRC: USUAN2100003)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Big Rock" Kevin MacLeod (incompetech.com) — slide: persona (22.0s excerpt from 0:00, ISRC: USUAN1100305)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Rocket Power" Kevin MacLeod (incompetech.com) — slide: spectator (18.0s excerpt from 0:00, ISRC: USUAN1600038)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Newer Wave" Kevin MacLeod (incompetech.com) — slide: summary (25.99s excerpt from 0:00, ISRC: USUAN2000024)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
 Image:
 - borderline-head.webp: Tom Lea, "That 2,000 Yard Stare" (1944), public domain, via Wikimedia Commons.
 
